@@ -1,4 +1,12 @@
 # Usage
+## Prerequisite
+1. Install requirements
+    
+    ```
+    pip install -r requirements.txt
+    ```
+
+
 ## Encryption
 1. Start script:
 
