@@ -8,17 +8,21 @@
 
 2. Define decryption password output (File/Console)
     
-    2.1 File name (Default):
+    - 2.1 File name:
 
-    ```
-    secrets_YYYYmmdd_HHMMSS.key
-    ```
+        - 2.1.1 File name (Default):
+        ```
+        secrets_YYYYmmdd_HHMMSS.key
+        ```
 
-    2.2 File name (Non default):
-    
-    ```
-    other_filename_YYYYmmdd_HHMMSS.key
-    ```
+        - 2.1.2 File name (Non default):
+        ```
+        other_filename_YYYYmmdd_HHMMSS.key
+        ```
+
+        2.1.3 Warning:
+        - Every file ends with ".key"
+        - File name: "secret_test.txt" will be transformed to "secret_test.key"
 
 ## Decryption
 1. Start script:

@@ -3,6 +3,7 @@ import os
 import secrets
 import string
 import sys
+from datetime import datetime
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -82,10 +83,17 @@ def decrypt_file(filename, password):
     with open(filename, "wb") as file:
         file.write(decrypted_data)
 
-def save_password_to_file(_secrets_filename, _password):
-    with open(_secrets_filename, "w") as file:
+def get_timestamped_filename(base_filename):
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    name, ext = os.path.splitext(base_filename)
+    return f"{name}_{timestamp}{ext}"
+
+def save_password_to_file(secrets_file_name,_password):
+    # Use the timestamped filename for saving the password
+    secrets_file_name = get_timestamped_filename(secrets_file_name)
+    with open(secrets_file_name, "w") as file:
         file.write(_password)
-    print(f"Password saved to {_secrets_filename}")
+    print(f"Password saved to {secrets_file_name}")
 
 def start_file_encryption(_filename, _password):
     print(f"Starting encryption ...")
@@ -122,12 +130,17 @@ if __name__ == "__main__":
 
         if output_choice in ["file", "f"]:
             secrets_file_name = input(f"Enter the filename to save the password (Empty for default: {default_filename}): ").strip()
+            
             if not secrets_file_name:
                 secrets_file_name = default_filename
+            elif '.' in secrets_file_name:
+                secrets_file_name = secrets_file_name.split('.')[0] + ".key"
+            
             save_password_to_file(secrets_file_name, password)
             start_file_encryption(filename, password)
+            
         elif output_choice in ["console", "c"]:
-            print(f"\nUse this password to decrypt the file \"{filename}\":\n\n{password}\n")
+            print(f"Use this password to decrypt the file \"{filename}\":\n\n{password}\n")
             start_file_encryption(filename, password)
         else:
             print("Invalid choice. Password will not be saved.")
