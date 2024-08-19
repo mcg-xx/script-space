@@ -1,6 +1,6 @@
 #!/bin/bash
 
-
+# Packets needed for the installation. Only needs to be run once.
 echo "The following command is recommended the first time executing this script:"
 echo
 echo "sudo apt update; sudo apt install build-essential libssl-dev zlib1g-dev \
@@ -9,7 +9,7 @@ libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-d
 echo
 echo
 
-echo "type in [yY] to execute the above command. To cancel the script type in [nN]. To skip the command type [sS]"
+echo "Type in [yY] to execute the above command. To cancel the script type in [nN]. To skip the command type [sS]"
 echo
 
 # USER INPUT #
@@ -64,21 +64,13 @@ fi
 # 3. Load shell configuration again.
 source ~/.bashrc
 
-# XX. pyenv installs the newest versions of a specific version
-# INFO: -v = verbose mode
-# INFO: -s = skip existing python verions (Remove if you want to reinstall some versions.)
-#pyenv install -v "$(pyenv latest -k 3.12)" "$(pyenv latest -k 3.11)" "$(pyenv latest -k 3.10)"
-
-### CONTINUE HERE: ###
-
-# Get all the available [2|3].XX.XX-dev/0a[0-9] versions: pyenv install -l | grep -E '^\s*(2\.[0-9]+(\.[0-9]+)?(-dev)?|3\.[0-9]+(\.[0-9]+)?(-dev|.0a[0-9])?)\s*$'
-
+# 4. Show available python versions from pyenv.
 echo "Show available Python 2.X and Python 3.X versions."
 echo "Type in either one to list the versions: 2 | 3 | 23 | 32"
 echo "Type in [sS] to skip this step."
 echo
 
-# USER INPUT #
+# USER INPUT - List of versions#
 while true; do
     read userInput
     case $userInput in
@@ -88,7 +80,8 @@ while true; do
             echo
             pyenv install -l | grep -E '^\s*2\.[0-9]+(\.[0-9]+)?(-dev)?\s*$'
             echo
-            break
+            echo "Enter [sS] to continue."
+            echo
             ;;
         [3])
             echo
@@ -96,7 +89,8 @@ while true; do
             echo
             pyenv install -l | grep -E '^\s*3\.[0-9]+(\.[0-9]+)?(-dev|.0a[0-9])?\s*$'
             echo
-            break
+            echo "Enter [sS] to continue."
+            echo
             ;;
         23|32)
             echo
@@ -104,15 +98,59 @@ while true; do
             echo
             pyenv install -l | grep -E '^\s*(2\.[0-9]+(\.[0-9]+)?(-dev)?|3\.[0-9]+(\.[0-9]+)?(-dev|.0a[0-9])?)\s*$'
             echo
-            break
+            echo "Enter [sS] to continue."
+            echo
             ;;
         [sS])
             echo
             echo "Skipping."
-            exit 0
+            echo
+            break
             ;;
         *)
             echo "Unknown input. Please type in '2' or '3' or '23' or '32' or 's' or 'S'."
             ;;
     esac
 done
+
+# 5. Selection of the desired python version(s).
+echo "Please enter the specific Python versions you want to install, separated by spaces (e.g., 3.9.7 3.8.12 2.7.18)."
+echo "Type in [sS] to skip installation of Python versions (End script)."
+echo
+
+# USER INPUT - Version selection #
+read versionsInput
+if [[ "$versionsInput" =~ ^[sS]$ ]]; then
+    echo "Skipping Python version installation."
+    exit 0
+else
+    for version in $versionsInput; do
+        echo "Installing Python $version ..."
+        pyenv install -v $version
+    done
+    echo "##################"
+    echo "###### DONE ######"
+    echo "##################"
+    echo
+    echo "Python versions installed: $versionsInput"
+fi
+
+# 6. [OPTIONAL] Set global python version.
+echo
+echo "Select the global Python version to set from the ones you installed."
+echo "Type in the version number (e.g., ${versionsInput[0]}), or type in [sS] to skip this step."
+echo
+
+# USER INPUT - Set global version now? #
+read globalVersion
+if [[ "$globalVersion" =~ ^[sS]$ ]]; then
+    echo "Skipping setting global Python version."
+else
+    pyenv global $globalVersion
+    echo "Global Python version set to: $globalVersion"
+fi
+
+# 7. Finish
+echo
+echo "Script execution completed."
+exit 0
