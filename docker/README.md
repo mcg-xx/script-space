@@ -1,5 +1,8 @@
 # List of files
 
+## IMPORTANT
+**!!! All containers will be stopped !!!** 
+
 ## docker_cleanup.sh
 - Make it executeable `chmod +x docker_cleanup.sh`
 - Add the containers, images, networks and volumes that should be ignored in the corresponding variable
