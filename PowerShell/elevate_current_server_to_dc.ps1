@@ -76,7 +76,7 @@ Install-ADDSForest `
     -InstallDNS `
     -Force
 
-# Resttart after installation
+# Restart after installation
 Write-Host "Installation finished. Server will be restarted now..." -ForegroundColor Green
 Start-Sleep -s 2
 Restart-Computer
