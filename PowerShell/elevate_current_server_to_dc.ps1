@@ -1,83 +1,141 @@
-# Script to elevate the current server to a domain controller with a new domain
+# Script to promote a server to Domain Controller + RDP
 
 # Define parameters
 param(
-    # Domain name
-    [Parameter(Mandatory = $false)]
-    [string]$DomainName = "",      
+    [Parameter(Mandatory = $true)]
+    [string]$DomainName,      # Domain name
 
-    # NetBIOS-Name
-    [Parameter(Mandatory = $false)]
-    [string]$NetBIOSName = "",         
+    [Parameter(Mandatory = $true)]
+    [string]$NetBIOSName,         # NetBIOS name
 
-    # Password for the Directory Service Restore Mode (DSRM)
-    [Parameter(Mandatory = $false)]
-    [string]$SafeModeAdminPassword = "",  
-
-    # Help output
     [Parameter(Mandatory = $false)]
     [switch]$help
 )
 
-# Show help, if -help or no parameter is added to the script
-if ($help -or $PSCmdlet.MyInvocation.BoundParameters.Count -eq 0) {
-    Write-Host "INFO: This script elevates a server to a domain controller with a new forest." -ForegroundColor Red
-    Write-Host "Usage: .\script.ps1 -DomainName 'example.com' -NetBIOSName 'EXAMPLE' -SafeModeAdminPassword 'Passw0rd123'" -ForegroundColor White
-    exit
+# Define log file path
+$LogFilePath = "C:\temp\logfile_dc.txt"
+
+# Check if the path exists, if not, create it
+if (-not (Test-Path -Path (Split-Path -Path $LogFilePath))) {
+    New-Item -ItemType Directory -Path (Split-Path -Path $LogFilePath) -Force | Out-Null
 }
 
-# Validattion of parameters
-if (-not $DomainName -or $DomainName -eq "") {
-    Write-Host "ERROR: The parameter -DomainName is necessary and must not be empty." -ForegroundColor Red
-    exit
+# Check if the file exists, if not, create it
+if (-not (Test-Path -Path $LogFilePath)) {
+    New-Item -ItemType File -Path $LogFilePath -Force | Out-Null
 }
 
-if (-not $NetBIOSName -or $NetBIOSName -eq "") {
-    Write-Host "ERROR: The parameter -NetBIOSName is necessary and must not be empty." -ForegroundColor Red
-    exit
-}
-
-# Enter secure input of password, if not entered directly
-if (-not $SafeModeAdminPassword) {
-    Write-Host "Please enter the password of the Directory Service Restore Mode (DSRM):" -ForegroundColor Green
-    $SecurePassword = Read-Host -AsSecureString
-    if (-not $SecurePassword) {
-        Write-Host "ERROR: Password must not be empty." -ForegroundColor Red
-        exit
+# Logging function
+function Write-Log {
+    param([string]$Message)
+    $Timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+    $LogMessage = "$Timestamp - $Message"
+    Write-Host $LogMessage
+    try {
+        Add-Content -Path $LogFilePath -Value $LogMessage
+    } catch {
+        Write-Host "ERROR: Could not write to the log file: $_" -ForegroundColor Red
     }
-    $SafeModeAdminPassword = $SecurePassword
-} else {
-    $SafeModeAdminPassword = (ConvertTo-SecureString $SafeModeAdminPassword -AsPlainText -Force)
 }
 
-# Adding AD DS feature
-Write-Host "Install Active Directory-Domain-Services..." -ForegroundColor Green
-Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
+# Start transcript
+try {
+    $TranscriptFilePath = "C:\temp\transcript_dc.txt"
+    Start-Transcript -Path $TranscriptFilePath -Force
+    Write-Host "Log file can be found here: $TranscriptFilePath" -ForegroundColor Green
+    Start-Sleep -s 2
+    Write-Log "INFO: Transcript started at $TranscriptFilePath"
+} catch {
+    Write-Log "WARNING: Could not start transcript: $_"
+}
 
-# Adding DNS-Role feature
-Write-Host "Install DNS-Server-Roles..." -ForegroundColor Green
-Install-WindowsFeature -Name DNS -IncludeManagementTools
+# Show help if -help is provided
+if ($help) {
+    Write-Log "INFO: This script promotes a server to a Domain Controller (DC)."
+    Write-Log "Usage: .\script.ps1 -DomainName 'example.com' -NetBIOSName 'EXAMPLE'"
+    exit
+}
 
-# Artificial waiting
-Start-Sleep -s 2
+try {
+    Write-Log "INFO: Script started."
 
-# Check if server is ready
-if (!(Get-WindowsFeature -Name AD-Domain-Services).Installed) {
-    Write-Error "AD-Domain-Services could not be installed. Cancel script"
+    # Validate parameters
+    if (-not $DomainName) { Write-Log "ERROR: -DomainName is required."; exit 1 }
+    if (-not $NetBIOSName) { Write-Log "ERROR: -NetBIOSName is required."; exit 1 }
+
+    # Prompt for Safe Mode Admin password
+    Write-Log "INFO: Prompting for Safe Mode Administrator password."
+    $SafeModeAdminPassword = Read-Host -Prompt "Enter Safe Mode Administrator password" -AsSecureString
+
+    # Convert password to SecureString
+    Write-Log "INFO: Converting password to SecureString."
+    $SecurePassword = $SafeModeAdminPassword
+
+    # Install Active Directory feature
+    Write-Log "INFO: Installing Active Directory Domain Services..."
+    try {
+        $adInstallResult = Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools -ErrorAction Stop
+        Write-Log "INFO: Active Directory Domain Services successfully installed."
+    } catch {
+        Write-Log "ERROR: Failed to install Active Directory Domain Services: $_"
+        Write-Log "DETAILS: $($_.Exception.Message)"
+        Write-Log "STACKTRACE: $($_.Exception.StackTrace)"
+    }
+
+    # Install DNS role
+    Write-Log "INFO: Installing DNS Server role..."
+    try {
+        $dnsInstallResult = Install-WindowsFeature -Name DNS -IncludeManagementTools -ErrorAction Stop
+        Write-Log "INFO: DNS Server role successfully installed."
+    } catch {
+        Write-Log "ERROR: Failed to install DNS Server role: $_"
+        Write-Log "DETAILS: $($_.Exception.Message)"
+        Write-Log "STACKTRACE: $($_.Exception.StackTrace)"
+    }
+
+    # Enable Remote Desktop
+    Write-Log "INFO: Enabling Remote Desktop..."
+    Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -Value 0
+    Write-Log "INFO: Remote Desktop enabled."
+
+    Write-Log "INFO: Disabling Network Level Authentication..."
+    Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name 'UserAuthentication' -Value 0
+    Write-Log "INFO: Network Level Authentication disabled."
+
+    Write-Log "INFO: Enabling firewall rule for Remote Desktop..."
+    Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+    Write-Log "INFO: Firewall rule for Remote Desktop enabled."
+
+    # Create domain
+    Write-Log "INFO: Creating new domain and configuring Domain Controller..."
+    try {
+        $domainInstallResult = Install-ADDSForest `
+            -DomainName $DomainName `
+            -DomainNetBIOSName $NetBIOSName `
+            -SafeModeAdministratorPassword $SecurePassword `
+            -InstallDNS `
+            -Force -ErrorAction Stop
+        Write-Log "INFO: Domain Controller successfully configured."
+    } catch {
+        Write-Log "ERROR: Failed to configure Domain Controller: $_"
+        Write-Log "DETAILS: $($_.Exception.Message)"
+        Write-Log "STACKTRACE: $($_.Exception.StackTrace)"
+    }
+
+}
+catch {
+    Write-Log "ERROR: An error occurred: $_"
+    Write-Log "DETAILS: $($_.Exception.Message)"
+    Write-Log "STACKTRACE: $($_.Exception.StackTrace)"
     exit 1
 }
-
-# Create domain and set current server as domain controller
-Write-Host "Create new domain und configure this server as the domain contorller..." -ForegroundColor Green
-Install-ADDSForest `
-    -DomainName $DomainName `
-    -DomainNetBIOSName $NetBIOSName `
-    -SafeModeAdministratorPassword $SafeModeAdminPassword `
-    -InstallDNS `
-    -Force
-
-# Restart after installation
-Write-Host "Installation finished. Server will be restarted now..." -ForegroundColor Green
-Start-Sleep -s 2
-Restart-Computer
-
+finally {
+    Write-Log "INFO: Script finished."
+    try {
+        Stop-Transcript
+        Write-Log "INFO: Transcript stopped."
+        Write-Host "Transcript stopped." -Foreground Green
+    } catch {
+        Write-Log "WARNING: Could not stop transcript: $_"
+    }
+}
