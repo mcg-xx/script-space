@@ -1,6 +1,6 @@
 ###################
 ### ADJUST HERE ###
-$ignoreList = @("Oracle.VirtualBox")  # IDs, which will be ignored
+$ignoreList = @("Microsoft.Office", "Microsoft.Teams")  # IDs, which will be ignored
 ### ADJUST HERE ###
 ###################
 
@@ -9,7 +9,7 @@ $lines = $lines[2..($lines.Length - 1)]  # Skip headline + seperator
 $resultList = @() # Get all IDs
 
 # DEBUG - Current winget output
-# Write-Output "$lines"
+Write-Output "$lines"
 
 # Extract IDs from lines
 foreach ($line in $lines) {
@@ -17,8 +17,8 @@ foreach ($line in $lines) {
         break
     }
     
-    if ($line -match "([A-Za-z]+\.[A-Za-z]+(?:\.[A-Za-z0-9]+)*)") {
-        $resultList += $matches[1]
+    if ($line -match "([A-Za-z]+\.[A-Za-z+-]+(?:\.[A-Za-z0-9+-]+)*) ") {
+        $resultList += $matches[1].TrimEnd()
     }
 }
 
