@@ -9,16 +9,16 @@ $lines = $lines[2..($lines.Length - 1)]  # Skip headline + seperator
 $resultList = @() # Get all IDs
 
 # DEBUG - Current winget output
-Write-Output "$lines"
+# Write-Output "$lines"
 
 # Extract IDs from lines
 foreach ($line in $lines) {
-    if ($line -match "^\s*\d+\s+upgrades available") { 
+    if ($line -match "^\s*\d+\s+upgrades? available") { 
         break
     }
     
     if ($line -match "([A-Za-z]+\.[A-Za-z+-]+(?:\.[A-Za-z0-9+-]+)*) ") {
-        $resultList += $matches[1].TrimEnd()
+        $resultList += $matches[1].TrimEnd()    
     }
 }
 
@@ -51,7 +51,7 @@ if ($ignoredIDs.Count -gt 0) {
 # Output $executeIDs list
 if ($executeIDs.Count -gt 0) {
     Write-Host "-------"  # Seperator
-    Write-Host "Following ID(s) will be executed:" -Foregroundcolor Green
+    Write-Host "Following ID(s) would be updated:" -Foregroundcolor Green
 
     foreach ($id in $executeIDs) {
         Write-Host "- $id" -Foregroundcolor Green
