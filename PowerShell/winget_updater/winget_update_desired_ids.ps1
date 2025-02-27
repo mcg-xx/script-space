@@ -5,7 +5,7 @@ param(
 )
 
 if ($SkipContinue -eq "") {
-    Write-Host "INFO: The user input can be skipped like this: `n.\winget_updater.ps1 -SkipContinue y`n" -ForegroundColor Blue
+    Write-Host "INFO: The user input can be skipped like this: `n.\winget_update_desired_ids.ps1 -SkipContinue y`n" -ForegroundColor Blue
 }
 
 ###################
