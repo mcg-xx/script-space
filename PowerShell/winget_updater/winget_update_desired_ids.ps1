@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$false, HelpMessage="Skipping the continue section with 'y'")]
+    [Parameter(Mandatory=$false)]
     [ValidateSet("y", IgnoreCase=$true)]
     [string]$SkipContinue
 )
@@ -99,14 +99,15 @@ if ($userInput.ToLower() -eq "y" -or $SkipContinue.ToLower() -eq "y") {
             # Write-Host "Output: $processOutput"
             
             # Extract exit code
-            if ($processOutput -match "exit code: (\d+)") {
+            if ($processOutput -match "exit code: (-?\d+)") {
                 $event_code = [int]$matches[1]
-                # DEBUG: output exit code
-                # Write-Host "Exit-Code is: $event_code"
+                # output exit code
+                Write-Host "Unsuccessfull installation. Exit-Code is: $event_code" -Foreground Yellow
             }
             else {
-                Write-Host "No exit code found." -ForegroundColor Yellow
-                $event_code = -1
+                # When there is no exit code present => Installation susccessfull
+                Write-Host "Installation successfull." -ForegroundColor Green
+                $event_code = 0
             }
             
             # Exit-Code != 0 => Unsuccessfull installation
