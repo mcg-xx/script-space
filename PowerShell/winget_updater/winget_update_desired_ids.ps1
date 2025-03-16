@@ -10,7 +10,7 @@ if ($SkipContinue -eq "") {
 
 ###################
 ### ADJUST HERE ###
-$ignoreList = @("Microsoft.Office", "Microsoft.Teams")  # IDs, which will be ignored
+$ignoreList = @("Oracle.VirtualBox","Microsoft.Office","Microsoft.Teams.Classic")  # IDs, which will be ignored
 ### ADJUST HERE ###
 ###################
 
@@ -88,10 +88,10 @@ if ($userInput.ToLower() -eq "y" -or $SkipContinue.ToLower() -eq "y") {
     
     foreach ($id in $executeIDs) {
         Write-Host "----- STARTED - $count/$total -----" -ForegroundColor Magenta
-        Write-Host "Executing: winget upgrade --id $id`n" -ForegroundColor Cyan
+        Write-Host "Executing: winget upgrade --silent --id $id`n" -ForegroundColor Cyan
         try {
             # Start command plus get error stream
-            $process = winget upgrade --id $id 2>&1
+            $process = winget upgrade --silent --id $id 2>&1
             # Concat the array to a string so the regex patterns goes through the whole output
             $processOutput = $process -join "`n"
             
@@ -99,7 +99,7 @@ if ($userInput.ToLower() -eq "y" -or $SkipContinue.ToLower() -eq "y") {
             # Write-Host "Output: $processOutput"
             
             # Extract exit code
-            if ($processOutput -match "exit code: (-?\d+)") {
+            if ($processOutput -match "exit code: (-?\d+)" -and [int]$matches[1] -ne 0) {
                 $event_code = [int]$matches[1]
                 # output exit code
                 Write-Host "Unsuccessfull installation. Exit-Code is: $event_code" -Foreground Yellow
