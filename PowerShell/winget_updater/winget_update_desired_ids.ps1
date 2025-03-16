@@ -81,7 +81,7 @@ if ($SkipContinue.ToLower() -eq "") {
     $userInput = Read-Host "Continue? (y/n)"
 }
 
-if ($userInput.ToLower() -eq "y" -or $SkipContinue.ToLower() -eq "y") {
+if (($userInput -and $userInput.ToLower() -eq "y") -or ($SkipContinue -and $SkipContinue.ToLower() -eq "y")) {
     # Status
     $total = $executeIDs.Count
     $count = 1
@@ -89,36 +89,58 @@ if ($userInput.ToLower() -eq "y" -or $SkipContinue.ToLower() -eq "y") {
     foreach ($id in $executeIDs) {
         Write-Host "----- STARTED - $count/$total -----" -ForegroundColor Magenta
         Write-Host "Executing: winget upgrade --silent --id $id`n" -ForegroundColor Cyan
+        $originalEventCode = $null  # Initialize variable to store the hex code if present
+
         try {
-            # Start command plus get error stream
+            # Start the command and capture the error stream
             $process = winget upgrade --silent --id $id 2>&1
-            # Concat the array to a string so the regex patterns goes through the whole output
+            # Concatenate the array into a string so that regex patterns can process the entire output
             $processOutput = $process -join "`n"
             
-            # DEBUG: winget command output
+            # DEBUG: Output from winget command
             # Write-Host "Output: $processOutput"
             
-            # Extract exit code
-            if ($processOutput -match "exit code: (-?\d+)" -and [int]$matches[1] -ne 0) {
-                $event_code = [int]$matches[1]
-                # output exit code
-                Write-Host "Unsuccessfull installation. Exit-Code is: $event_code" -Foreground Yellow
+            # Extract the exit code from the output
+            if ($processOutput -match "exit code: (0x[0-9A-Fa-f]+|-?\d+)") {
+                $exitCodeStr = $matches[1]
+                
+                # Check if the exit code is in hexadecimal format
+                if ($exitCodeStr -match "^0x") {
+                    $originalEventCode = $exitCodeStr
+                    $event_code = [convert]::ToInt32($exitCodeStr, 16)  # Convert hex to decimal
+                    
+                    # INFO: Elevated shell needed (Admin permissions)
+                    if ($exitCodeStr -match "0x80073d28") {
+                        Write-Host "`nINFO: Admin permissions needed! Execute the following command in an elevated shell:`nwinget upgrade --silent --id $id" -ForegroundColor Cyan
+                    }
+                }
+
+                else {
+                    $event_code = [int]$exitCodeStr
+                }
             }
+
             else {
-                # When there is no exit code present => Installation susccessfull
-                Write-Host "Installation successfull." -ForegroundColor Green
+                # When no exit code is found => Installation successful
+                Write-Host "Installation successful." -ForegroundColor Green
                 $event_code = 0
             }
             
-            # Exit-Code != 0 => Unsuccessfull installation
+            # If exit code is non-zero => Installation failed
             if ($event_code -ne 0) {
                 throw $event_code
             }
         }
+
         catch {
-            # Error handling
-            Write-Host "`nERROR: Unsuccessfull installation - Exit code: $_" -ForegroundColor Red
-        }               
+            # Error handling: Output the error message.
+            if ($originalEventCode) {
+                Write-Host "`nERROR: Unsuccessful installation - Exit code: $originalEventCode ($event_code)" -ForegroundColor Red
+            }
+            else {
+                Write-Host "`nERROR: Unsuccessful installation - Exit code: $_" -ForegroundColor Red
+            }
+        }                       
         Write-Host "----- FINISHED - $count/$total -----`n" -ForegroundColor Magenta
         $count++
     }
@@ -126,6 +148,7 @@ if ($userInput.ToLower() -eq "y" -or $SkipContinue.ToLower() -eq "y") {
     Write-Host "`nFinished all entries" -ForegroundColor Green
     exit 0
 } 
+
 else {
     Write-Output "Cancel." 
     exit 1
