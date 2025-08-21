@@ -1,11 +1,5 @@
 # Script to promote a server to Domain Controller + RDP
 
-# Check if running as Administrator account
-$CurrentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-if ($CurrentUser -notlike "*\Administrator") {
-    Write-Host "ERROR: This script must be executed with the 'Administrator' account." -ForegroundColor Red
-    exit 1
-}
 
 
 # Define parameters
@@ -19,6 +13,13 @@ param(
     [Parameter(Mandatory = $false)]
     [switch]$help
 )
+
+# Check if running as Administrator account
+$CurrentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+if ($CurrentUser -notlike "*\Administrator") {
+    Write-Host "ERROR: This script must be executed with the 'Administrator' account." -ForegroundColor Red
+    exit 1
+}
 
 # Define log file path
 $LogFilePath = "C:\temp\logfile_dc.txt"
