@@ -1,5 +1,13 @@
 # Script to promote a server to Domain Controller + RDP
 
+# Check if running as Administrator account
+$CurrentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+if ($CurrentUser -notlike "*\Administrator") {
+    Write-Host "ERROR: This script must be executed with the 'Administrator' account." -ForegroundColor Red
+    exit 1
+}
+
+
 # Define parameters
 param(
     [Parameter(Mandatory = $true)]
@@ -54,13 +62,6 @@ if ($help) {
     Write-Log "INFO: This script promotes a server to a Domain Controller (DC). Use the 'Administrator' account for that."
     Write-Log "Usage: .\script.ps1 -DomainName 'example.com' -NetBIOSName 'EXAMPLE'"
     exit
-}
-
-# Check if running as Administrator account
-$CurrentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-if ($CurrentUser -notlike "*\Administrator") {
-    Write-Host "ERROR: This script must be executed with the 'Administrator' account." -ForegroundColor Red
-    exit 1
 }
 
 try {
