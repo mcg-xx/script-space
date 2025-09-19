@@ -1,0 +1,15 @@
+# https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/heartbeat
+# VAR-1
+Heartbeat
+| summarize Count = count() by Computer, AgentName, bin(TimeGenerated, 1d)
+| extend AgentType = case(AgentName == "AzureMonitorAgent", "AMA", AgentName == "MicrosoftMonitoringAgent", "Legacy", "Unknown")
+| project TimeGenerated, Computer, AgentType, Count
+| order by TimeGenerated desc
+
+# VAR-2
+Heartbeat
+| where Computer == "Host-Name"  // Filter für einen bestimmten Host
+| summarize Count = count() by Computer, AgentName, bin(TimeGenerated, 1d)
+| extend AgentType = case(AgentName == "AzureMonitorAgent", "AMA", AgentName == "MicrosoftMonitoringAgent", "Legacy", "Unknown")
+| project TimeGenerated, Computer, AgentType, Count
+| order by TimeGenerated desc

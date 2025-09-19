@@ -1,0 +1,14 @@
+AuditLogs
+| where ActivityDisplayName in ("Add user", "New user created")
+| extend CreatedUserPrincipalName = tostring(TargetResources[0].userPrincipalName)
+| project CreatedUserPrincipalName, CreatedTime = TimeGenerated
+| join kind=leftouter (
+    AuditLogs
+    | where ActivityDisplayName has_any ("Register security information", "Strong authentication registration")
+    | extend MFAUserPrincipalName = tostring(TargetResources[0].userPrincipalName)
+    | project MFAUserPrincipalName, MFAEventTime = TimeGenerated
+) on $left.CreatedUserPrincipalName == $right.MFAUserPrincipalName
+| extend FiveDaysAfterCreation = CreatedTime + 5d
+| summarize ErsteMFA = min(MFAEventTime) by CreatedUserPrincipalName, CreatedTime, FiveDaysAfterCreation
+| where isnull(ErsteMFA) or ErsteMFA > FiveDaysAfterCreation
+| where CreatedTime < ago(5d)
