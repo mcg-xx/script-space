@@ -1,0 +1,26 @@
+// Get all User creations
+let CreatedUsers = AuditLogs
+| where OperationName == "Add user"
+| project CreatedUser = tostring(TargetResources[0].userPrincipalName),
+          CreatedUserDisplayName = tostring(TargetResources[0].displayName),
+          UserCreatedTime = TimeGenerated;
+
+// Get all MFA registrations
+let MFARegistered = AuditLogs
+| where OperationName == 'User registered security info'
+| project RegisteredUser = tostring(TargetResources[0].userPrincipalName),
+          MFARegisteredTime = TimeGenerated;
+
+// Connect based on UPN 
+CreatedUsers
+| join kind=leftouter (
+    MFARegistered
+) on $left.CreatedUser == $right.RegisteredUser
+| extend TimeToMFA_Days = iif(isnotnull(MFARegisteredTime), datetime_diff('day', MFARegisteredTime, UserCreatedTime), long(null))
+| where isnull(MFARegisteredTime) or TimeToMFA_Days >= 5
+| project CreatedUser,
+          CreatedUserDisplayName,
+          UserCreatedTime,
+          MFARegisteredTime,
+          TimeToMFA_Days
+| sort by UserCreatedTime desc
