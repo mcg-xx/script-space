@@ -2,6 +2,7 @@
 # Useful Information
 
 ![source_link_1](./images/1_source_link_1.png)
+
 Source: [Link - Object ID info](https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth#register-service-principals-in-exchange)
 
 # Azure Portal
