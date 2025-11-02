@@ -4,5 +4,5 @@
 ## Write stream of text to specific port (Connection testing SIEM)
 
 ```bash
-logger -n localhost -P 9514 -T
+logger --server localhost --port 9514 --tcp
 ```
