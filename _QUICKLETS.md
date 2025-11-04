@@ -22,3 +22,9 @@ ls -l /proc/2222/cwd
 # Output example:
 # lrwxrwxrwx 1 username_x username_x 0 Aug  2 22:22 /proc/2222/cwd -> /home/username_x/my_scripts
 ```
+
+## Fast creating directory + executable file inside
+
+```bash
+mkdir DIRECTORY_NAME && cd $_ && touch FILENAME && chmod +x $_ && vi $_
+```
