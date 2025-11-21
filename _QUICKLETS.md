@@ -28,3 +28,38 @@ ls -l /proc/2222/cwd
 ```bash
 mkdir DIRECTORY_NAME && cd $_ && touch FILENAME && chmod +x $_ && vi $_
 ```
+
+## Parameter
+
+* The dash is kind of like a parameter in this case
+
+```bash
+echo test1 > foo.txt
+echo test2 > bar.txt
+echo hello | cat foo.txt - bar.txt
+# Output:
+# test1
+# hello
+# test2
+```
+
+## xargs usage - Example
+
+* Many commands output lists of filenames, strings, or tokens separated by newlines. But other commands expect arguments on a single line. xargs bridges this gap.
+* `xargs` collapses whitespace (Including newlines) into spaces by default.
+
+```bash
+first_command | xargs [options] [second_command]
+```
+
+```bash
+echo -e "dir1\ndir2\ndir3" | xargs mkdir
+# Output: 
+# Three directories "dir1", "dir2" and "dir3"
+```
+
+## Delete every file with a certain pattern in a directory
+
+```bash
+find -name "*.txt" | xargs rm
+```
