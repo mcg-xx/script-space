@@ -63,3 +63,16 @@ echo -e "dir1\ndir2\ndir3" | xargs mkdir
 ```bash
 find -name "*.txt" | xargs rm
 ```
+
+## Windows - Find out which installation language has been used
+* [LCID - Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8)
+
+```powershell
+# Read the install language (hex LCID, e.g. 0409 = en-US | 0407 = de-DE)
+$installLang = Get-ItemProperty `
+    -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Nls\Language' `
+    -Name 'InstallLanguage'
+
+$installLangCode = $installLang.InstallLanguage
+$installLangCode
+```
