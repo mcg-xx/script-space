@@ -76,3 +76,11 @@ $installLang = Get-ItemProperty `
 $installLangCode = $installLang.InstallLanguage
 $installLangCode
 ```
+
+## uv - Specific versions with multiline commands in python
+* Minimum version 3.7
+
+```python
+uvx python@3.08 -c "import random; print(random.randint(0,12))"
+uvx python@3.12 -c "import random; print(random.randint(0,12))"
+```
