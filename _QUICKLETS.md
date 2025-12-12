@@ -1,5 +1,4 @@
-# Info
-* Useful commands
+# Info - Useful commands
 
 ## Write stream of text to specific port (Connection testing SIEM)
 
