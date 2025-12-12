@@ -88,5 +88,5 @@ uvx python@3.12 -c "import random; print(random.randint(0,12))"
 * Versions are saved in: `~/.cache/uv/environments-v2/`
 
 ```bash
-alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d'=' -f2 | tr -d ' '"
+alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d '=' -f2 | tr -d ' '"
 ```
