@@ -90,3 +90,19 @@ uvx python@3.12 -c "import random; print(random.randint(0,12))"
 ```bash
 alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d '=' -f2 | tr -d ' '"
 ```
+
+## ssh - Local port forwarding (Background)
+
+* localhost:15432 ──SSH──▶ testuser1@192.168.2.123:5432
+
+```bash
+ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
+```
+
+### Reverse method
+
+* testuser1@192.168.2.123:5432 ──SSH──▶ localhost:15432
+
+```bash
+ssh -R 5432:localhost:15432 testuser1@192.168.2.123
+```
