@@ -27,11 +27,18 @@ fi
 
 # Download cribl latest version and extract it
 URL="$(curl -s https://cdn.cribl.io/dl/latest)"
+curl -Lso - "$URL" | tar zxvf -
 if [[ -z "${URL}" ]]; then
   echo "Failed to resolve download URL" >&2
   exit 1
 fi
-curl -Lso - "$URL" | tar zxvf -
+## Unsecure variant:
+# URL="$(curl -sk https://cdn.cribl.io/dl/latest)"
+# if [[ -z "${URL}" ]]; then
+#   echo "Failed to resolve download URL" >&2
+#   exit 1
+# fi
+# curl -Lsk "$URL" | tar zxvf -
 
 # Change ownership to cribl user
 chown -R cribl:cribl /opt/cribl
