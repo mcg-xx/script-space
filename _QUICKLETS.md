@@ -134,6 +134,3 @@ Boost term weights | `destination.port:(9200^9 OR 443)`
 Use Regex to find all single lower case characters and numbers from 0 to 9 | `/[a-z0-9]/`
 Regex for valid IPv4 addresses* | `/(([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+))/`
 Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]/`
-
-\* *The expressions above are not displayed correctly – check regexlib.com for Regex. Replace leading `^` and trailing `$` with `/`.*
-
