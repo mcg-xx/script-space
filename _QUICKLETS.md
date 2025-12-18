@@ -106,3 +106,34 @@ ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
 ```bash
 ssh -R 5432:localhost:15432 testuser1@192.168.2.123
 ```
+
+## Elastic - Lucene syntax examples
+
+* Source: [Link](https://mpolinowski.github.io/docs/DevOps/Elasticsearch/2022-02-04--kibana-v8-search-queries/2022-02-04/#lucene-query-language)
+
+> Deactivate KQL in the Kibana Discover tab to activate the Lucene Query Syntax.
+
+**Task** | **Query**
+--- | ---
+Use Proximity Search distance threshold when terms are separated | `"forbidden 5.9.61.232" ~2`
+
+![Elasitc - Proximity search - Example](_QUICKLETS_pics/_quick_elastic_lucene_proximity_search.png)
+
+**Task** | **Query**
+--- | ---
+Use Wildcards | `agent.ephemeral_id:b59445f4-*`
+Inclusive Range Queries | `user_agent.version:[1.0 TO 1.1]`
+Exclusive Range Queries | `http.response.status_code:{299 TO 500}`
+Mixed Range Queries | `{1.0 TO 1.1]`
+Use Wildcards with Range Queries | `destination.port:[80 TO *]`
+Check if field Exists | `_exists_ : agent.hostname`
+Check if field not Exists | `NOT _exists_ : agent.hostname`
+Use Fuzzy Searches to get around typos or mal-formatted terms | `url.path:\/16-mm-w-o-ir-filter-1523.ht~2`
+Use Fuzzy Searches all sub-versions of an agent | `agent.version:8.0~2`
+Boost term weights | `destination.port:(9200^9 OR 443)`
+Use Regex to find all single lower case characters and numbers from 0 to 9 | `/[a-z0-9]/`
+Regex for valid IPv4 addresses* | `/(([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+))/`
+Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]/`
+
+\* *The expressions above are not displayed correctly – check regexlib.com for Regex. Replace leading `^` and trailing `$` with `/`.*
+
