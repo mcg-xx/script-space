@@ -134,3 +134,50 @@ Boost term weights | `destination.port:(9200^9 OR 443)`
 Use Regex to find all single lower case characters and numbers from 0 to 9 | `/[a-z0-9]/`
 Regex for valid IPv4 addresses* | `/(([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+))/`
 Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]/`
+
+## Unix - Useful history file manilpulations
+
+* Source: [URL](https://wiki.ubuntuusers.de/Bash/#Deaktivierung)
+
+### Deactivation
+Under certain circumstances it can make sense to disable the Bash history, at least for **root**. To do this, you need to add the following line to the file `~/`.
+
+```bash
+unset HISTFILE
+```
+
+and delete the file `~/.bash_history`.
+
+### Immediate saving
+
+You can also configure the history to be saved immediately after the execution of each command. This helps, for example, with the problem in some versions such as Ubuntu 14.04 and other variants where the history is not saved unless you type exit. Another advantage is that the complete history can be made available directly in newly opened terminal tabs, even if the other tabs have not yet been closed. 
+
+To do this, add the following line to the file `~/.bashrc`:
+
+```bash
+PROMPT_COMMAND="history -a"
+```
+
+If you want the history from all tabs or windows that are open in parallel to be saved after each command and thus made immediately available to every other already opened tab—without having to open a new tab—add the following line instead:
+
+```bash
+PROMPT_COMMAND="history -a; history -c; history -r"
+```
+
+#### Note:
+
+In this case, the temporary history list is first appended to and saved in the history file. Then the history list is cleared, and finally the complete history is reloaded from the history file so that the full history is immediately available in the scrollable list.
+Although this solution may initially sound like the most advantageous for many purposes, it has the drawback that repeating the last command from the same tab using the arrow keys is no longer directly possible. Commands from other tabs may be inserted ahead of it, meaning you may have to press the Up arrow multiple times.
+
+### Warning!
+If, for example, this was a delete command for the current directory, confirming the wrong command carelessly can have very undesirable consequences.
+However, this approach makes all commands, options, and parameters immediately available in all tabs, without having to copy them into new tabs when they are needed there for further operations. To do this, it is sufficient to briefly press ⏎ once in the tab where you need the complete history from all tabs immediately, so that the history from all tabs is reloaded there.
+
+Combining history for all Bash instances
+When working with multiple terminals at the same time, each terminal normally keeps its own separate history. However, all commands can be merged into a single history. To do this, add the following line at the end of `~/.bashrc`:
+
+```bash
+PROMPT_COMMAND="history -a; history -c; history -r; $PROMPT_COMMAND"
+```
+
+With history -a, the current Bash session’s history is appended to a shared history file. Then history -c clears the history of the terminal window, and history -r reloads the entire, complete history.
