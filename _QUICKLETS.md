@@ -140,7 +140,7 @@ Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]
 * Source: [URL](https://wiki.ubuntuusers.de/Bash/#Deaktivierung)
 
 ### Deactivation
-Under certain circumstances it can make sense to disable the Bash history, at least for **root**. To do this, you need to add the following line to the file `~/`.
+Under certain circumstances it can make sense to disable the Bash history, at least for **root**. To do this, you need to add the following line to the file `~/.bashrc`.
 
 ```bash
 unset HISTFILE
