@@ -181,3 +181,9 @@ PROMPT_COMMAND="history -a; history -c; history -r; $PROMPT_COMMAND"
 ```
 
 With history -a, the current Bash session’s history is appended to a shared history file. Then history -c clears the history of the terminal window, and history -r reloads the entire, complete history.
+
+# Microsoft
+
+## Useful sites:
+
+- https://www.microsoft.com/licensing/terms/product/changes/EAEAS 
