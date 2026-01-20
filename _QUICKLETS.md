@@ -186,4 +186,5 @@ With history -a, the current Bash session’s history is appended to a shared hi
 
 ## Useful sites:
 
-- https://www.microsoft.com/licensing/terms/product/changes/EAEAS 
+- https://www.microsoft.com/licensing/terms/product/changes/EAEAS
+- https://learn.microsoft.com/en-us/windows/release-health/windows-message-center
