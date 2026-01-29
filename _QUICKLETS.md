@@ -188,3 +188,10 @@ With history -a, the current Bash session’s history is appended to a shared hi
 
 - https://www.microsoft.com/licensing/terms/product/changes/EAEAS
 - https://learn.microsoft.com/en-us/windows/release-health/windows-message-center
+
+# Swimlane
+
+## Usefule sites - Widgets:
+
+- [Swimlane - SwimlaneElement Guide](https://swimlane.github.io/custom-widgets/swimlane-element/)
+- [Swimlane - Custom Widget - Header](https://swimlane.github.io/custom-widgets/local/header-chart/)
