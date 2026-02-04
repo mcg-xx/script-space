@@ -3221,7 +3221,7 @@ Show user logins and outs auditreduce -c lo /var/audit/* | praudit
 
 ![image](https://user-images.githubusercontent.com/44196051/170065772-cea5403b-f402-4d5a-bd04-99d4b6feb80a.png)
 
-What happened between two dates: auditreduce /var/audit/* -a 20220401 -b 20220501 | praudit 
+What happened between two dates: auditreduce /var/audit/* -a 20220401 -b 20220501 | praudit 
 
 ## Safari Notification
 Notification from website can persist directly through the Safari web browser. These are saved to a plist and can be read/alerted from the plist itself.
@@ -5454,18 +5454,18 @@ sudo file pid.6988.0x1c0000.dmp
    <summary>section contents</summary>
 
   + [Prefetch](#prefetch)
-  + [Query Background Activity Moderator](#Query-Background-Activity-Moderator)
+  + [Query Background Activity Moderator](#query-background-activity-moderator)
   + [Shimcache](#shimcache)
   + [Jump Lists](#jump-lists)
-  + [SRUM](#SRUM)
+  + [SRUM](#srum)
   + [Amcache](#amcache) 
   + [Certutil History](#certutil-history)
-  + [WER](#WER)
-  + [BITS](#BITS)
-  + [Forensic via Power Usage](#Forensic-via-Power-Usage)
-  + [Activities Cache](#Activities-Cache)
-  + [Program Compatibility Assistant](#Program-Compatibility-Assistant)
-
+  + [WER](#wer)
+  + [BITS](#bits)
+  + [Forensic via Power Usage](#forensic-via-power-usage)
+  + [Activities Cache](aActivities-cache)
+  + [Program Compatibility Assistant](#program-compatibility-assistant)
+  + [Defender MpWppTracing](#defender-mpWppTracing)
  
 </details>
 
@@ -5773,6 +5773,14 @@ mount -PSProvider Registry -Name HKU -Root HKEY_USERS;
 ```
 <img width="1161" alt="image" src="https://user-images.githubusercontent.com/44196051/217371811-9a2789ed-6696-4ead-b4ae-a49709b65c74.png">
 
+### Defender MpWppTracing
+As shared [here](https://www.linkedin.com/posts/0xhasanm_sundfirday-windows-dfir-activity-7412132549705158656-24P4/?utm_medium=ios_app&rcm=ACoAABX0DV4BLBKuYlhQyPirDlW3RnLmQ70FOgk&utm_source=social_share_send&utm_campaign=mail), Defender's diagnoistic files can be leveraged to highlight files scanned - which may highlight some IoCs
+
+```
+C:\ProgramData\Microsoft\Windows Defender\Support\*ffffffeffffffff.bin
+# strings the above files for any insight
+```
+
 
 ## Chainsaw
 
@@ -6020,7 +6028,7 @@ Carbon Black
 ```
 C:\ProgramData\CarbonBlack\Logs\*.log
 
-C:\ProgramData\CarbonBlack\Logs\AmsiEvents.log 
+C:\ProgramData\CarbonBlack\Logs\AmsiEvents.log 
 ```
 
 Cisco AMP
@@ -6035,7 +6043,7 @@ C:\ProgramData\Cylance\Desktop
 
 C:\Program Files\Cylance\Desktop\log\* log
 
-C:\ProgramData\Cylance\Desktop\chp.db 
+C:\ProgramData\Cylance\Desktop\chp.db 
 
 C:\ProgramData\Cylance\Optics\Log
 ```
@@ -6052,7 +6060,7 @@ C:\ProgramData\ESET\ESET NOD32 Antivirus\Logs\
 ```
 FireEye Endpoint Security
 
-Databases were encrypted, so can’t be accessed easily. From Fireeye documentation, you can get logs via command ‘xagt -g example_log.txt’. 
+Databases were encrypted, so can’t be accessed easily. From Fireeye documentation, you can get logs via command ‘xagt -g example_log.txt’. 
 ```
 C:\ProgramData\FireEye\xagt\*.db
 ```
