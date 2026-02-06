@@ -90,6 +90,13 @@ uvx python@3.12 -c "import random; print(random.randint(0,12))"
 ```bash
 alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d '=' -f2 | tr -d ' '"
 ```
+## scp
+
+* Copy folder with all sub-folders to another machine
+
+```powershell
+scp -r "$env:USERPROFILE/Downloads/folder/" USERNAME@192.168.136.134:/home/USERNAME/folder/
+```
 
 ## ssh - Local port forwarding (Background)
 
