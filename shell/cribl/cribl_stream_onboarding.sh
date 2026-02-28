@@ -26,7 +26,7 @@ if [[ -x /opt/cribl/bin/cribl ]]; then
 fi
 
 # Download cribl latest version and extract it
-URL="$(curl -s https://cdn.cribl.io/dl/latest)"
+URL="$(curl -s https://cdn.cribl.io/dl/latest-x64)"
 curl -Lso - "$URL" | tar zxvf -
 if [[ -z "${URL}" ]]; then
   echo "Failed to resolve download URL" >&2
