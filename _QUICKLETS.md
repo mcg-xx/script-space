@@ -196,6 +196,19 @@ With history -a, the current Bash session’s history is appended to a shared hi
 - https://www.microsoft.com/licensing/terms/product/changes/EAEAS
 - https://learn.microsoft.com/en-us/windows/release-health/windows-message-center
 
+## Windows
+
+## PowerShell
+
+### History 
+
+- Shows path of the history file from the current process (Terminal, PowerShell extension for VSCode, ...)
+- INFO: `Get-History` shows only the history of the current session, not the complete history!
+
+```powershell
+(Get-PSReadLineOption).HistorySavePath
+```
+
 # Swimlane
 
 ## Usefule sites - Widgets:
