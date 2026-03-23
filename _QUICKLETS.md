@@ -215,3 +215,9 @@ With history -a, the current Bash session’s history is appended to a shared hi
 
 - [Swimlane - SwimlaneElement Guide](https://swimlane.github.io/custom-widgets/swimlane-element/)
 - [Swimlane - Custom Widget - Header](https://swimlane.github.io/custom-widgets/local/header-chart/)
+
+# /var/log/ - Show every file output
+
+```bash
+tail -f ./*.log*
+```
