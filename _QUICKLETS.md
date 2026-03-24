@@ -1,5 +1,52 @@
 # Info - Useful commands
 
+# uv 
+
+## Specific versions with multiline commands in python
+* Minimum version 3.7
+
+```python
+uvx python@3.08 -c "import random; print(random.randint(0,12))"
+uvx python@3.12 -c "import random; print(random.randint(0,12))"
+```
+
+## Get cached python versions (Alias variant)
+* Versions are saved in: `~/.cache/uv/environments-v2/`
+
+```bash
+alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d '=' -f2 | tr -d ' '"
+```
+
+# scp 
+
+## Copy folder + sub-folders
+
+* Copy folder with all sub-folders to another machine
+
+```powershell
+scp -r "$env:USERPROFILE/Downloads/folder/" USERNAME@192.168.136.134:/home/USERNAME/folder/
+```
+
+# ssh
+
+## Local port forwarding (Background)
+
+* localhost:15432 ──SSH──▶ testuser1@192.168.2.123:5432
+
+```bash
+ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
+```
+
+## Reverse method
+
+* testuser1@192.168.2.123:5432 ──SSH──▶ localhost:15432
+
+```bash
+ssh -R 5432:localhost:15432 testuser1@192.168.2.123
+```
+
+# Linux/Unix
+
 ## Write stream of text to specific port (Connection testing SIEM)
 
 ```bash
@@ -28,7 +75,7 @@ ls -l /proc/2222/cwd
 mkdir DIRECTORY_NAME && cd $_ && touch FILENAME && chmod +x $_ && vi $_
 ```
 
-## Parameter
+### Parameter "-" in command structure
 
 * The dash is kind of like a parameter in this case
 
@@ -42,7 +89,9 @@ echo hello | cat foo.txt - bar.txt
 # test2
 ```
 
-## xargs usage - Example
+### xargs
+
+#### Usage - Example
 
 * Many commands output lists of filenames, strings, or tokens separated by newlines. But other commands expect arguments on a single line. xargs bridges this gap.
 * `xargs` collapses whitespace (Including newlines) into spaces by default.
@@ -57,92 +106,19 @@ echo -e "dir1\ndir2\ndir3" | xargs mkdir
 # Three directories "dir1", "dir2" and "dir3"
 ```
 
-## Delete every file with a certain pattern in a directory
+#### Delete every file with a certain pattern in a directory
 
 ```bash
 find -name "*.txt" | xargs rm
 ```
 
-## Windows - Find out which installation language has been used
-* [LCID - Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8)
-
-```powershell
-# Read the install language (hex LCID, e.g. 0409 = en-US | 0407 = de-DE)
-$installLang = Get-ItemProperty `
-    -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Nls\Language' `
-    -Name 'InstallLanguage'
-
-$installLangCode = $installLang.InstallLanguage
-$installLangCode
-```
-
-## uv - Specific versions with multiline commands in python
-* Minimum version 3.7
-
-```python
-uvx python@3.08 -c "import random; print(random.randint(0,12))"
-uvx python@3.12 -c "import random; print(random.randint(0,12))"
-```
-
-## uv - Get cached python versions (Alias variant)
-* Versions are saved in: `~/.cache/uv/environments-v2/`
+### Output and follow every file in path
 
 ```bash
-alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d '=' -f2 | tr -d ' '"
-```
-## scp
-
-* Copy folder with all sub-folders to another machine
-
-```powershell
-scp -r "$env:USERPROFILE/Downloads/folder/" USERNAME@192.168.136.134:/home/USERNAME/folder/
+tail -f ./*.log*
 ```
 
-## ssh - Local port forwarding (Background)
-
-* localhost:15432 ──SSH──▶ testuser1@192.168.2.123:5432
-
-```bash
-ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
-```
-
-### Reverse method
-
-* testuser1@192.168.2.123:5432 ──SSH──▶ localhost:15432
-
-```bash
-ssh -R 5432:localhost:15432 testuser1@192.168.2.123
-```
-
-## Elastic - Lucene syntax examples
-
-* Source: [Link](https://mpolinowski.github.io/docs/DevOps/Elasticsearch/2022-02-04--kibana-v8-search-queries/2022-02-04/#lucene-query-language)
-
-> Deactivate KQL in the Kibana Discover tab to activate the Lucene Query Syntax.
-
-**Task** | **Query**
---- | ---
-Use Proximity Search distance threshold when terms are separated | `"forbidden 5.9.61.232" ~2`
-
-![Elasitc - Proximity search - Example](_QUICKLETS_pics/_quick_elastic_lucene_proximity_search.png)
-
-**Task** | **Query**
---- | ---
-Use Wildcards | `agent.ephemeral_id:b59445f4-*`
-Inclusive Range Queries | `user_agent.version:[1.0 TO 1.1]`
-Exclusive Range Queries | `http.response.status_code:{299 TO 500}`
-Mixed Range Queries | `{1.0 TO 1.1]`
-Use Wildcards with Range Queries | `destination.port:[80 TO *]`
-Check if field Exists | `_exists_ : agent.hostname`
-Check if field not Exists | `NOT _exists_ : agent.hostname`
-Use Fuzzy Searches to get around typos or mal-formatted terms | `url.path:\/16-mm-w-o-ir-filter-1523.ht~2`
-Use Fuzzy Searches all sub-versions of an agent | `agent.version:8.0~2`
-Boost term weights | `destination.port:(9200^9 OR 443)`
-Use Regex to find all single lower case characters and numbers from 0 to 9 | `/[a-z0-9]/`
-Regex for valid IPv4 addresses* | `/(([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+))/`
-Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]/`
-
-## Unix - Useful history file manilpulations
+## Useful history file manilpulations
 
 * Source: [URL](https://wiki.ubuntuusers.de/Bash/#Deaktivierung)
 
@@ -198,7 +174,18 @@ With history -a, the current Bash session’s history is appended to a shared hi
 
 ## Windows
 
-## PowerShell
+### Find out which installation language has been used
+* [LCID - Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8)
+
+```powershell
+# Read the install language (hex LCID, e.g. 0409 = en-US | 0407 = de-DE)
+$installLang = Get-ItemProperty `
+    -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Nls\Language' `
+    -Name 'InstallLanguage'
+
+$installLangCode = $installLang.InstallLanguage
+$installLangCode
+```
 
 ### History 
 
@@ -209,15 +196,40 @@ With history -a, the current Bash session’s history is appended to a shared hi
 (Get-PSReadLineOption).HistorySavePath
 ```
 
+# Elastic
+
+## Lucene syntax examples
+
+* Source: [Link](https://mpolinowski.github.io/docs/DevOps/Elasticsearch/2022-02-04--kibana-v8-search-queries/2022-02-04/#lucene-query-language)
+
+> Deactivate KQL in the Kibana Discover tab to activate the Lucene Query Syntax.
+
+**Task** | **Query**
+--- | ---
+Use Proximity Search distance threshold when terms are separated | `"forbidden 5.9.61.232" ~2`
+
+![Elastic - Proximity search - Example](_QUICKLETS_pics/_quick_elastic_lucene_proximity_search.png)
+
+**Task** | **Query**
+--- | ---
+Use Wildcards | `agent.ephemeral_id:b59445f4-*`
+Inclusive Range Queries | `user_agent.version:[1.0 TO 1.1]`
+Exclusive Range Queries | `http.response.status_code:{299 TO 500}`
+Mixed Range Queries | `{1.0 TO 1.1]`
+Use Wildcards with Range Queries | `destination.port:[80 TO *]`
+Check if field Exists | `_exists_ : agent.hostname`
+Check if field not Exists | `NOT _exists_ : agent.hostname`
+Use Fuzzy Searches to get around typos or mal-formatted terms | `url.path:\/16-mm-w-o-ir-filter-1523.ht~2`
+Use Fuzzy Searches all sub-versions of an agent | `agent.version:8.0~2`
+Boost term weights | `destination.port:(9200^9 OR 443)`
+Use Regex to find all single lower case characters and numbers from 0 to 9 | `/[a-z0-9]/`
+Regex for valid IPv4 addresses* | `/(([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+))/`
+Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]/`
+
+
 # Swimlane
 
 ## Usefule sites - Widgets:
 
 - [Swimlane - SwimlaneElement Guide](https://swimlane.github.io/custom-widgets/swimlane-element/)
 - [Swimlane - Custom Widget - Header](https://swimlane.github.io/custom-widgets/local/header-chart/)
-
-# /var/log/ - Show every file output
-
-```bash
-tail -f ./*.log*
-```
