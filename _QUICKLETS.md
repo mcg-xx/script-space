@@ -1,7 +1,47 @@
+<!-- TOC start -->
+
+- [Info - Useful commands](#info-useful-commands)
+- [uv ](#uv)
+   * [Specific versions with multiline commands in python](#specific-versions-with-multiline-commands-in-python)
+   * [Get cached python versions (Alias variant)](#get-cached-python-versions-alias-variant)
+- [scp ](#scp)
+   * [Copy folder + sub-folders](#copy-folder-sub-folders)
+- [ssh](#ssh)
+   * [Local port forwarding (Background)](#local-port-forwarding-background)
+   * [Reverse method](#reverse-method)
+- [Linux/Unix](#linuxunix)
+   * [Write stream of text to specific port (Connection testing SIEM)](#write-stream-of-text-to-specific-port-connection-testing-siem)
+   * [Find the path of a background process (Job)](#find-the-path-of-a-background-process-job)
+   * [Fast creating directory + executable file inside](#fast-creating-directory-executable-file-inside)
+      + [Parameter "-" in command structure](#parameter-in-command-structure)
+      + [xargs](#xargs)
+         - [Usage - Example](#usage-example)
+         - [Delete every file with a certain pattern in a directory](#delete-every-file-with-a-certain-pattern-in-a-directory)
+      + [Output and follow every file in path](#output-and-follow-every-file-in-path)
+   * [Useful history file manilpulations](#useful-history-file-manilpulations)
+      + [Deactivation](#deactivation)
+      + [Immediate saving](#immediate-saving)
+         - [Note:](#note)
+      + [Warning!](#warning)
+- [Microsoft](#microsoft)
+   * [Useful sites:](#useful-sites)
+   * [Windows](#windows)
+      + [Find out which installation language has been used](#find-out-which-installation-language-has-been-used)
+      + [History ](#history)
+- [Elastic](#elastic)
+   * [Lucene syntax examples](#lucene-syntax-examples)
+- [Swimlane](#swimlane)
+   * [Usefule sites - Widgets:](#usefule-sites-widgets)
+
+<!-- TOC end -->
+
+<!-- TOC --><a name="info-useful-commands"></a>
 # Info - Useful commands
 
+<!-- TOC --><a name="uv"></a>
 # uv 
 
+<!-- TOC --><a name="specific-versions-with-multiline-commands-in-python"></a>
 ## Specific versions with multiline commands in python
 * Minimum version 3.7
 
@@ -10,6 +50,7 @@ uvx python@3.08 -c "import random; print(random.randint(0,12))"
 uvx python@3.12 -c "import random; print(random.randint(0,12))"
 ```
 
+<!-- TOC --><a name="get-cached-python-versions-alias-variant"></a>
 ## Get cached python versions (Alias variant)
 * Versions are saved in: `~/.cache/uv/environments-v2/`
 
@@ -17,8 +58,10 @@ uvx python@3.12 -c "import random; print(random.randint(0,12))"
 alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d '=' -f2 | tr -d ' '"
 ```
 
+<!-- TOC --><a name="scp"></a>
 # scp 
 
+<!-- TOC --><a name="copy-folder-sub-folders"></a>
 ## Copy folder + sub-folders
 
 * Copy folder with all sub-folders to another machine
@@ -27,8 +70,10 @@ alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.
 scp -r "$env:USERPROFILE/Downloads/folder/" USERNAME@192.168.136.134:/home/USERNAME/folder/
 ```
 
+<!-- TOC --><a name="ssh"></a>
 # ssh
 
+<!-- TOC --><a name="local-port-forwarding-background"></a>
 ## Local port forwarding (Background)
 
 * localhost:15432 ──SSH──▶ testuser1@192.168.2.123:5432
@@ -37,6 +82,7 @@ scp -r "$env:USERPROFILE/Downloads/folder/" USERNAME@192.168.136.134:/home/USERN
 ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
 ```
 
+<!-- TOC --><a name="reverse-method"></a>
 ## Reverse method
 
 * testuser1@192.168.2.123:5432 ──SSH──▶ localhost:15432
@@ -45,14 +91,17 @@ ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
 ssh -R 5432:localhost:15432 testuser1@192.168.2.123
 ```
 
+<!-- TOC --><a name="linuxunix"></a>
 # Linux/Unix
 
+<!-- TOC --><a name="write-stream-of-text-to-specific-port-connection-testing-siem"></a>
 ## Write stream of text to specific port (Connection testing SIEM)
 
 ```bash
 logger --server localhost --port 9514 --tcp
 ```
 
+<!-- TOC --><a name="find-the-path-of-a-background-process-job"></a>
 ## Find the path of a background process (Job)
 - Shows the current jobs and their corresponding PID (Process ID)
 
@@ -69,12 +118,14 @@ ls -l /proc/2222/cwd
 # lrwxrwxrwx 1 username_x username_x 0 Aug  2 22:22 /proc/2222/cwd -> /home/username_x/my_scripts
 ```
 
+<!-- TOC --><a name="fast-creating-directory-executable-file-inside"></a>
 ## Fast creating directory + executable file inside
 
 ```bash
 mkdir DIRECTORY_NAME && cd $_ && touch FILENAME && chmod +x $_ && vi $_
 ```
 
+<!-- TOC --><a name="parameter-in-command-structure"></a>
 ### Parameter "-" in command structure
 
 * The dash is kind of like a parameter in this case
@@ -89,8 +140,10 @@ echo hello | cat foo.txt - bar.txt
 # test2
 ```
 
+<!-- TOC --><a name="xargs"></a>
 ### xargs
 
+<!-- TOC --><a name="usage-example"></a>
 #### Usage - Example
 
 * Many commands output lists of filenames, strings, or tokens separated by newlines. But other commands expect arguments on a single line. xargs bridges this gap.
@@ -106,22 +159,26 @@ echo -e "dir1\ndir2\ndir3" | xargs mkdir
 # Three directories "dir1", "dir2" and "dir3"
 ```
 
+<!-- TOC --><a name="delete-every-file-with-a-certain-pattern-in-a-directory"></a>
 #### Delete every file with a certain pattern in a directory
 
 ```bash
 find -name "*.txt" | xargs rm
 ```
 
+<!-- TOC --><a name="output-and-follow-every-file-in-path"></a>
 ### Output and follow every file in path
 
 ```bash
 tail -f ./*.log*
 ```
 
+<!-- TOC --><a name="useful-history-file-manilpulations"></a>
 ## Useful history file manilpulations
 
 * Source: [URL](https://wiki.ubuntuusers.de/Bash/#Deaktivierung)
 
+<!-- TOC --><a name="deactivation"></a>
 ### Deactivation
 Under certain circumstances it can make sense to disable the Bash history, at least for **root**. To do this, you need to add the following line to the file `~/.bashrc`.
 
@@ -131,6 +188,7 @@ unset HISTFILE
 
 and delete the file `~/.bash_history`.
 
+<!-- TOC --><a name="immediate-saving"></a>
 ### Immediate saving
 
 You can also configure the history to be saved immediately after the execution of each command. This helps, for example, with the problem in some versions such as Ubuntu 14.04 and other variants where the history is not saved unless you type exit. Another advantage is that the complete history can be made available directly in newly opened terminal tabs, even if the other tabs have not yet been closed. 
@@ -147,11 +205,13 @@ If you want the history from all tabs or windows that are open in parallel to be
 PROMPT_COMMAND="history -a; history -c; history -r"
 ```
 
+<!-- TOC --><a name="note"></a>
 #### Note:
 
 In this case, the temporary history list is first appended to and saved in the history file. Then the history list is cleared, and finally the complete history is reloaded from the history file so that the full history is immediately available in the scrollable list.
 Although this solution may initially sound like the most advantageous for many purposes, it has the drawback that repeating the last command from the same tab using the arrow keys is no longer directly possible. Commands from other tabs may be inserted ahead of it, meaning you may have to press the Up arrow multiple times.
 
+<!-- TOC --><a name="warning"></a>
 ### Warning!
 If, for example, this was a delete command for the current directory, confirming the wrong command carelessly can have very undesirable consequences.
 However, this approach makes all commands, options, and parameters immediately available in all tabs, without having to copy them into new tabs when they are needed there for further operations. To do this, it is sufficient to briefly press ⏎ once in the tab where you need the complete history from all tabs immediately, so that the history from all tabs is reloaded there.
@@ -165,15 +225,19 @@ PROMPT_COMMAND="history -a; history -c; history -r; $PROMPT_COMMAND"
 
 With history -a, the current Bash session’s history is appended to a shared history file. Then history -c clears the history of the terminal window, and history -r reloads the entire, complete history.
 
+<!-- TOC --><a name="microsoft"></a>
 # Microsoft
 
+<!-- TOC --><a name="useful-sites"></a>
 ## Useful sites:
 
 - https://www.microsoft.com/licensing/terms/product/changes/EAEAS
 - https://learn.microsoft.com/en-us/windows/release-health/windows-message-center
 
+<!-- TOC --><a name="windows"></a>
 ## Windows
 
+<!-- TOC --><a name="find-out-which-installation-language-has-been-used"></a>
 ### Find out which installation language has been used
 * [LCID - Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8)
 
@@ -187,6 +251,7 @@ $installLangCode = $installLang.InstallLanguage
 $installLangCode
 ```
 
+<!-- TOC --><a name="history"></a>
 ### History 
 
 - Shows path of the history file from the current process (Terminal, PowerShell extension for VSCode, ...)
@@ -196,8 +261,10 @@ $installLangCode
 (Get-PSReadLineOption).HistorySavePath
 ```
 
+<!-- TOC --><a name="elastic"></a>
 # Elastic
 
+<!-- TOC --><a name="lucene-syntax-examples"></a>
 ## Lucene syntax examples
 
 * Source: [Link](https://mpolinowski.github.io/docs/DevOps/Elasticsearch/2022-02-04--kibana-v8-search-queries/2022-02-04/#lucene-query-language)
@@ -227,8 +294,10 @@ Regex for valid IPv4 addresses* | `/(([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\
 Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]/`
 
 
+<!-- TOC --><a name="swimlane"></a>
 # Swimlane
 
+<!-- TOC --><a name="usefule-sites-widgets"></a>
 ## Usefule sites - Widgets:
 
 - [Swimlane - SwimlaneElement Guide](https://swimlane.github.io/custom-widgets/swimlane-element/)
