@@ -27,7 +27,8 @@
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
       + [Find out which installation language has been used](#find-out-which-installation-language-has-been-used)
-      + [History ](#history)
+      + [History](#history)
+      + [Remove Xbox Gaming Overlay](#remove-xbox-gaming-overlay)
 - [Elastic](#elastic)
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
@@ -259,6 +260,15 @@ $installLangCode
 
 ```powershell
 (Get-PSReadLineOption).HistorySavePath
+```
+
+<!-- TOC --><a name="remove-xbox-gaming-overlay"></a>
+### Remove XBox Gaming Overlay 
+
+- Removes the XBox gaming overlay from the system (Win + G)
+
+```powershell
+Get-AppxPackage -AllUsers Microsoft.XboxGamingOverlay | Remove-AppxPackage
 ```
 
 <!-- TOC --><a name="elastic"></a>
