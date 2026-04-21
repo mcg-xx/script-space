@@ -33,6 +33,7 @@
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
    * [Usefule sites - Widgets:](#usefule-sites-widgets)
+- [Check open ports (GRC)](#check-open-ports-grc)
 
 <!-- TOC end -->
 
@@ -312,3 +313,9 @@ Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]
 
 - [Swimlane - SwimlaneElement Guide](https://swimlane.github.io/custom-widgets/swimlane-element/)
 - [Swimlane - Custom Widget - Header](https://swimlane.github.io/custom-widgets/local/header-chart/)
+
+<!-- TOC --><a name="check-open-ports-grc"></a>
+# Check open ports (GRC)
+
+- Checks open ports, e.g. tests open ports from 0-1055
+- Link: [Check ports](https://www.grc.com/shieldsup)
