@@ -28,12 +28,12 @@ New-ServicePrincipal -AppId <Application (Client) ID> -ObjectId <Enterprise App 
 
 ## Create Management Scope
 ```powershell
-New-ManagementScope -Name "<NAME>" -RecipientRestrictionFilter "PrimarySmtpAddress -eq '<MAIL_ADDRESS>'"
+New-ManagementScope -Name "<NAME_MANAGEMENT_SCOPE>" -RecipientRestrictionFilter "PrimarySmtpAddress -eq '<MAIL_ADDRESS>'"
 ```
 
 ## Assign Management Scope and Application ID together => Create Management Role Assignment
 ```powershell
-New-ManagementRoleAssignment -App "<Application (Client) ID>" -Role "Application Mail.Send" -CustomResourceScope "AppMailerScopeGoogleSecOpsSDM"
+New-ManagementRoleAssignment -App "<Application (Client) ID>" -Role "Application Mail.Send" -CustomResourceScope "<NAME_MANAGEMENT_SCOPE>"
 ```
 
 <br>
