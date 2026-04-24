@@ -34,6 +34,7 @@
 - [Swimlane](#swimlane)
    * [Usefule sites - Widgets:](#usefule-sites-widgets)
 - [Check open ports (GRC)](#check-open-ports-grc)
+- [Check external ip address](#check-external-ip-address)
 
 <!-- TOC end -->
 
@@ -319,3 +320,14 @@ Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]
 
 - Checks open ports, e.g. tests open ports from 0-1055
 - Link: [Check ports](https://www.grc.com/shieldsup)
+
+<!-- TOC --><a name="check-external-ip-address"></a>
+# Check external ip address
+
+```bash
+curl ifconfig.me/all
+```
+
+```powershell
+(Invoke-WebRequest ifconfig.me/all).Content
+```
