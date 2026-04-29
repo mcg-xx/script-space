@@ -18,6 +18,7 @@
          - [Usage - Example](#usage-example)
          - [Delete every file with a certain pattern in a directory](#delete-every-file-with-a-certain-pattern-in-a-directory)
       + [Output and follow every file in path](#output-and-follow-every-file-in-path)
+      + [Pipestatus output of every command](#pipestatus-output-of-every-command)
    * [Useful history file manilpulations](#useful-history-file-manilpulations)
       + [Deactivation](#deactivation)
       + [Immediate saving](#immediate-saving)
@@ -175,6 +176,18 @@ find -name "*.txt" | xargs rm
 ```bash
 tail -f ./*.log*
 ```
+
+<!-- TOC --><a name="pipestatus-output-of-every-command"></a>
+### Pipestatus output of every command
+
+* Example:
+```bash
+true | false | true | false
+echo "${PIPESTATUS[@]}"
+# Output: 
+# 0 | 1 | 0 | 1
+```
+
 
 <!-- TOC --><a name="useful-history-file-manilpulations"></a>
 ## Useful history file manilpulations
