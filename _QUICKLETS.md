@@ -11,6 +11,7 @@
    * [Reverse method](#reverse-method)
 - [Linux/Unix](#linuxunix)
    * [Write stream of text to specific port (Connection testing SIEM)](#write-stream-of-text-to-specific-port-connection-testing-siem)
+   * [Write stream of data in a background job (Connection testing SIEM)](#write-stream-of-data-in-a-background-job-connection-testing-siem)
    * [Find the path of a background process (Job)](#find-the-path-of-a-background-process-job)
    * [Fast creating directory + executable file inside](#fast-creating-directory-executable-file-inside)
       + [Parameter "-" in command structure](#parameter-in-command-structure)
@@ -103,6 +104,13 @@ ssh -R 5432:localhost:15432 testuser1@192.168.2.123
 
 ```bash
 logger --server localhost --port 9514 --tcp
+```
+
+<!-- TOC --><a name="write-stream-of-data-in-a-background-job-connection-testing-siem"></a>
+## Write stream of data in a background job (Connection testing SIEM)
+
+```bash
+while true; do echo "Test5" | nc -u 0.0.0.0 19999 -q0; sleep 1; done &
 ```
 
 <!-- TOC --><a name="find-the-path-of-a-background-process-job"></a>
