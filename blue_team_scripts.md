@@ -3223,6 +3223,85 @@ Show user logins and outs auditreduce -c lo /var/audit/* | praudit
 
 What happened between two dates: auditreduce /var/audit/* -a 20220401 -b 20220501 | praudit 
 
+## Unified Logs
+General log search and stream: `log show` and `log stream`
+
+Search an offline log archive: `log show --archive /path/to/logs.logarchive --predicate '[PREDICATE]'`
+
+Kernel and Launchd events:
+```bash
+log show --predicate 'process == "kernel"' --last 1h
+log stream --predicate 'process == "kernel"' --info
+log show --predicate 'process == "kernel" AND eventMessage CONTAINS "kext"' --last 1h
+log show --predicate 'subsystem == "com.apple.launchd"' --last 30m --info --style syslog
+```
+
+Authentication, Sudo, and Login Events:
+```bash
+log show --predicate 'subsystem == "com.apple.loginwindow.logging"' --last 1h
+log show --predicate 'subsystem == "com.apple.loginwindow" AND eventMessage CONTAINS "success"' --last 1h
+log show --predicate 'subsystem == "com.apple.loginwindow" AND eventMessage CONTAINS "fail"' --last 1h
+log show --predicate '(process == "sudo") OR (eventMessage CONTAINS "PAM")' --last 1h
+log show --predicate 'process == "authd"' --last 1h
+log show --predicate 'process == "sshd"' --last 1h
+```
+
+Gatekeeper, TCC, and XProtect:
+```bash
+log show --predicate 'process == "syspolicyd"' --last 24h
+log show --predicate 'subsystem == "com.apple.security.assessment"' --last 24h
+log show --predicate 'eventMessage CONTAINS "TCC" AND eventMessage CONTAINS "deny"' --last 1h
+log show --predicate 'eventMessage CONTAINS "TCC" AND eventMessage CONTAINS "grant"' --last 24h
+log show --predicate 'eventMessage CONTAINS "XProtect"' --last 24h
+```
+
+Network, Firewall, and Peripherals:
+```
+Bash
+log show --predicate '(process == "socketfilterfw") OR (subsystem == "com.apple.alf")' --last 24h
+log show --predicate 'eventMessage CONTAINS "proxy"' --last 24h
+log show --predicate 'process == "airportd"' --last 24h
+log show --predicate 'subsystem == "com.apple.sharing"' --last 24h
+log show --predicate 'process == "configd"' --last 24h
+log show --predicate 'process == "bluetoothd" OR process == "blued"' --last 24h
+```
+
+Crash Reporting:
+```
+Bash
+log show --predicate 'subsystem == "com.apple.crashreporter"' --last 24h
+log show --predicate 'process == "spindump"' --last 24h
+log show --predicate 'eventMessage CONTAINS "panic" OR subsystem == "com.apple.kext"' --last 24h
+```
+
+Read legacy Apple System Logs (ASL): `syslog -f /var/log/asl/*.asl`
+
+## XProtect
+View quarantine extended attribute: `xattr -p com.apple.quarantine /path/to/file`
+
+Remove quarantine extended attribute: `xattr -d com.apple.quarantine /path/to/file`
+
+## File Queries
+Extended Attributes
+
+List the extendeded attributes for a file
+```
+ls -l@ {file}
+xattr -l {file}
+```
+
+View detailed file metadata (including xattrs)
+```
+mdls [file]
+```
+
+View a file's MACB timestamps
+```
+stat -x [file]
+```
+<img width="829" height="836" alt="image" src="https://github.com/user-attachments/assets/607a6389-82eb-4bb8-8390-ae62da3c0d59" />
+
+
 ## Safari Notification
 Notification from website can persist directly through the Safari web browser. These are saved to a plist and can be read/alerted from the plist itself.
 ```
@@ -3319,10 +3398,16 @@ The TCC db (Transparency, Consent, and Control) offers insight when some applica
 /Users/*/Library/Application Support/com.apple.TCC/TCC.db
 ```
 
-You can use sqlite3 to parse, but there are values that are not translated and so don’t make too much sense
+You can use sqlite3 to parse, but there are values that are not translated and so don’t make too much sense. If you have to parse manually, these kind of commands help: 
 
+```bash
+# System
+sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "SELECT client || char(10) || GROUP_CONCAT('    ↳ ' || service || ' | Auth: ' || auth_value || ' | Mod: ' || datetime(last_modified, 'unixepoch', 'localtime'), char(10)) FROM access WHERE auth_value=2 GROUP BY client ORDER BY client;"
 
-![image](https://user-images.githubusercontent.com/44196051/170066410-c620672d-36c0-4081-857f-2843be09aa07.png)
+# User permissions
+sqlite3 ~"/Library/Application Support/com.apple.TCC/TCC.db" "SELECT client || char(10) || GROUP_CONCAT('    ↳ ' || service || ' | Auth: ' || auth_value || ' | Mod: ' || datetime(last_modified, 'unixepoch', 'localtime'), char(10)) FROM access WHERE auth_value=2 GROUP BY client ORDER BY client;"
+```
+<img width="1511" height="380" alt="image" src="https://github.com/user-attachments/assets/446ca6c6-cae9-40e0-b1cd-626af61ae55f" />
 
 You can use some command line tools, or just leverage a tool like Velociraptor, use the dedicated TCC hunt, and point it at the tcc.db you retrieved.
 
@@ -3362,6 +3447,25 @@ sudo launchctl list com.apple.screensharing
 # SIP
 csrutil status
  ```
+
+## More
+Identify local timezone
+
+```
+ls -l /etc/localtime
+```
+<img width="1164" height="55" alt="image" src="https://github.com/user-attachments/assets/1796d871-2b98-445f-9ae8-39beacc92633" />
+
+
+## mac_apt
+Incredibly cool tool for parsing macos forensic artefacts, and lays it out in a spreadsheet with multiple tabs
+
+https://github.com/ydkhatri/mac_apt
+
+```bash
+python3 mac_apt.py -o /path/to/output -x SPARSE /path/to/PWF6RWLW2G_Acquisition.sparseimage ALL
+
+```
 
 ---
 
@@ -5448,6 +5552,22 @@ sudo file pid.6988.0x1c0000.dmp
 
 ![image](https://user-images.githubusercontent.com/44196051/123010258-2b5dac80-d3b6-11eb-9352-a43bd1effd87.png)
 
+### Memprocfs
+Memprocfs is like Volatility but requires less interactive issuing of commands, and instead 'mounts' the memory dump, creating directories that mimic both the output of volatility (processes, DLLs, network etc) as well ressuercting NTFS/MFT file structure to allow files to be found
+
+https://github.com/ufrisk/memprocfs
+
+I personally found it easier to leverage the linux version
+```bash
+sudo ./memprocfs -device ./image.vmem -mount /home/ubuntu/mnt_drive -forensic 1 -license-accept-elastic-license-2.0
+```
+## Plaso
+I mainly always use psteal, which will parse the disk images' contents - inclduing forensic artefacts - to create a timeline
+
+```bash
+sudo psteal.py --source ./image.E01 -o dynamic -w timeline.csv
+```
+
 ## Quick Forensics
 
 <details>
@@ -5781,6 +5901,22 @@ C:\ProgramData\Microsoft\Windows Defender\Support\*ffffffeffffffff.bin
 # strings the above files for any insight
 ```
 
+### Notepad
+Sometimes, Notepad will store saved and unsaved script names and file contents
+```
+Get-Content  C:\Users\*\AppData\Local\Packages\Microsoft.WindowsNotepad_8wekyb3d8bbwe\Localstate/tabstate/*.bin | format-hex
+```
+<img width="2782" height="958" alt="image" src="https://github.com/user-attachments/assets/50672ead-bde1-40a2-a3ed-8a5c44c4f479" />
+
+
+## Pagefile.sys
+EZ's bstrings can be leveraged to strings a pagefile, which is where some RAM memory lives until is committed to memory or discarded. Incredible for pulling out adversary commands, but very verbose ngl
+
+```
+bstrings.exe -f E:\pagefile.sys -m 10 --off --sl -s -o strings.txt
+```
+
+<img width="802" height="305" alt="image" src="https://github.com/user-attachments/assets/7a07edc0-e55b-4c89-80fe-853a6afe25e3" />
 
 ## Chainsaw
 
