@@ -1,10 +1,10 @@
 <!-- TOC start -->
 
 - [Info - Useful commands](#info-useful-commands)
-- [uv ](#uv)
+- [uv](#uv)
    * [Specific versions with multiline commands in python](#specific-versions-with-multiline-commands-in-python)
    * [Get cached python versions (Alias variant)](#get-cached-python-versions-alias-variant)
-- [scp ](#scp)
+- [scp](#scp)
    * [Copy folder + sub-folders](#copy-folder-sub-folders)
 - [ssh](#ssh)
    * [Local port forwarding (Background)](#local-port-forwarding-background)
@@ -45,7 +45,7 @@
 # Info - Useful commands
 
 <!-- TOC --><a name="uv"></a>
-# uv 
+# uv
 
 <!-- TOC --><a name="specific-versions-with-multiline-commands-in-python"></a>
 ## Specific versions with multiline commands in python
@@ -65,7 +65,7 @@ alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.
 ```
 
 <!-- TOC --><a name="scp"></a>
-# scp 
+# scp
 
 <!-- TOC --><a name="copy-folder-sub-folders"></a>
 ## Copy folder + sub-folders
