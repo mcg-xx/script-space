@@ -25,6 +25,7 @@
       + [Immediate saving](#immediate-saving)
          - [Note:](#note)
       + [Warning!](#warning)
+   * [Resize disk](#resize-disk)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -248,6 +249,31 @@ PROMPT_COMMAND="history -a; history -c; history -r; $PROMPT_COMMAND"
 ```
 
 With history -a, the current Bash session’s history is appended to a shared history file. Then history -c clears the history of the terminal window, and history -r reloads the entire, complete history.
+
+<!-- TOC --><a name="resize-disk></a>
+## Resize disk
+
+1. Get current disk space with:
+
+```bash
+df -h
+```
+
+2. Check possible disk space with:
+
+```bash
+lsblk
+```
+
+3. Expand it with the following commands:
+
+```bash
+sudo pvresize /dev/vda3
+```
+
+```bash
+sudo lvextend -l +100%FREE -r /dev/mapper/ubuntu--vg-ubuntu--lv
+```
 
 <!-- TOC --><a name="microsoft"></a>
 # Microsoft
