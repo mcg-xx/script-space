@@ -1,6 +1,8 @@
 <!-- TOC start -->
 
 - [Info - Useful commands](#info-useful-commands)
+- [csv](#csv)
+   * [Get last column with regex](#get-last-column-with-regex)
 - [uv](#uv)
    * [Specific versions with multiline commands in python](#specific-versions-with-multiline-commands-in-python)
    * [Get cached python versions (Alias variant)](#get-cached-python-versions-alias-variant)
@@ -43,6 +45,25 @@
 
 <!-- TOC --><a name="info-useful-commands"></a>
 # Info - Useful commands
+
+<!-- TOC --><a name="csv"></a>
+# csv
+
+<!-- TOC --><a name="get-last-column-with-regex"></a>
+## Get last column with regex
+* Extract the last column from a .csv file
+```regex
+^.*,([^,\r\n]*)$
+
+# Replace with first capture group: \1
+```
+
+* IMPORTANT: Will not work when there is something like this inside the .csv file:
+
+```csv
+header1,header2
+"text 1, text 1.1",text2
+```
 
 <!-- TOC --><a name="uv"></a>
 # uv
