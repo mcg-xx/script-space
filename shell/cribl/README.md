@@ -6,3 +6,4 @@
 
 ## cribl_stream_removing.sh
 * Stops + Uninstalls Cribl Stream from the system (Temp directory + User + Group + Systemd autostart + Kill process on port)
+* Creates a backup in '$HOME/cribl-backup-$(date +%Y%m%d-%H%M%S)'

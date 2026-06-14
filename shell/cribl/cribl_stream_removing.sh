@@ -3,6 +3,7 @@
 set -euo pipefail
 
 # Stops + Uninstalls Cribl Stream from the system (Temp directory + User + Group + Systemd autostart)
+# Creates a backup in '$HOME/cribl-backup-$(date +%Y%m%d-%H%M%S)'
 
 #
 # Check if script is executed with root permissions
@@ -78,7 +79,7 @@ fi
 #
 # Backup configuration/data
 #
-BACKUP_DIR="/home/mcg/cribl-backup-$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$HOME/cribl-backup-$(date +%Y%m%d-%H%M%S)"
 
 echo "Backing up $CRIBL_HOME to $BACKUP_DIR..."
 mkdir -p "$BACKUP_DIR"
