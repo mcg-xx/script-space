@@ -1,3 +1,5 @@
+# Will install cribl at /opt and assumes that it is installed there (For checks in the script later)
+
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -25,7 +27,7 @@ if [[ -x /opt/cribl/bin/cribl ]]; then
   /opt/cribl/bin/cribl stop || true
 fi
 
-# Download cribl latest version and extract it
+# Download latest version of cribl and extract it
 URL="$(curl -s https://cdn.cribl.io/dl/latest-x64)"
 curl -Lso - "$URL" | tar zxvf -
 if [[ -z "${URL}" ]]; then
