@@ -1,7 +1,7 @@
-# Will install cribl at /opt and assumes that it is installed there (For checks in the script later)
-
 #!/usr/bin/env bash
 set -euo pipefail
+
+# Will install cribl at /opt and assumes that it is installed there (For checks in the script later)
 
 # Check if script is executed with root permissions
 if [[ $EUID -ne 0 ]]; then
