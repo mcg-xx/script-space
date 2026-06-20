@@ -302,8 +302,15 @@ sudo lvextend -l +100%FREE -r /dev/mapper/ubuntu--vg-ubuntu--lv
 <!-- TOC --><a name="useful-sites"></a>
 ## Useful sites:
 
+Changes of the last 12 months:
 - https://www.microsoft.com/licensing/terms/product/changes/EAEAS
+
+Windows updates
 - https://learn.microsoft.com/en-us/windows/release-health/windows-message-center
+
+Entra Roles - Least privileged
+- https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/delegate-by-task
+- https://entrarolelens.aboutcloud.io/
 
 <!-- TOC --><a name="windows"></a>
 ## Windows
