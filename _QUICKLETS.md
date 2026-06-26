@@ -28,6 +28,7 @@
          - [Note:](#note)
       + [Warning!](#warning)
    * [Resize disk](#resize-disk)
+   * [Ignore case with autocomplete](#ignore-case-with-autocomplete)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -294,6 +295,16 @@ sudo pvresize /dev/vda3
 
 ```bash
 sudo lvextend -l +100%FREE -r /dev/mapper/ubuntu--vg-ubuntu--lv
+```
+
+<!-- TOC --><a name="ignore-case-with-autocomplete"></a>
+## Ignore case with autocomplete
+
+1. Create a file named `.inputrc` inside the home folder of the user
+2. Input the following line inside the file:
+
+```bash
+set completion-ignore-case on
 ```
 
 <!-- TOC --><a name="microsoft"></a>
