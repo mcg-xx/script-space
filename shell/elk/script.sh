@@ -129,7 +129,7 @@ checkversion() {
 checkmaxmapcount() {
   if [ "`uname -s`" != "Darwin" ]; then
     COUNT=`sysctl vm.max_map_count | awk {' print $3 '}`
-    if [ ${COUNT} -le "262144" ]; then
+    if [ ${COUNT} -eq "1048576" ]; then
       echo "${green}[DEBUG]${reset} Ensuring vm.max_map_count is ${COUNT}... proceeding"
     else
       echo "${red}[DEBUG]${reset} vm.max_map_count needs to be set to new 1048576 old 262144.  Please run sudo sysctl -w vm.max_map_count=1048576"
