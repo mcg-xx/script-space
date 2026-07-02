@@ -29,6 +29,7 @@
       + [Warning!](#warning)
    * [Resize disk](#resize-disk)
    * [Ignore case with autocomplete](#ignore-case-with-autocomplete)
+   * [echo alternative](#echo-alternative)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -305,6 +306,15 @@ sudo lvextend -l +100%FREE -r /dev/mapper/ubuntu--vg-ubuntu--lv
 
 ```bash
 set completion-ignore-case on
+```
+
+<!-- TOC --><a name="echo-alternative"></a>
+## echo alternative
+
+```bash
+nc -zv localhost 41001 <<< "hello"
+# Aquivalent to this
+echo "hello" | nc -zv localhost 41001
 ```
 
 <!-- TOC --><a name="microsoft"></a>
