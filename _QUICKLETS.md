@@ -36,6 +36,7 @@
       + [Find out which installation language has been used](#find-out-which-installation-language-has-been-used)
       + [History](#history)
       + [Remove Xbox Gaming Overlay](#remove-xbox-gaming-overlay)
+      + [Copy last n-hours of event log channel](#copy-last-n-hours-of-event-log-channel)
 - [Elastic](#elastic)
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
@@ -367,6 +368,16 @@ $installLangCode
 
 ```powershell
 Get-AppxPackage -AllUsers Microsoft.XboxGamingOverlay | Remove-AppxPackage
+```
+
+<!-- TOC --><a name="copy-last-n-hours-of-event-log-channel"></a>
+### Copy last n-hours of event log channel
+
+- Copies the last n-hours into a file.
+
+```powershell
+wevtutil.exe epl 'Windows PowerShell' C:\Temp\Security_last2h.evtx /q:"*[System[TimeCreated[timediff(@SystemTime) <= 7200000]]]" /ow:true
+# 7200000 = 2 hours in milliseconds
 ```
 
 <!-- TOC --><a name="elastic"></a>
