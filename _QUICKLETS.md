@@ -357,6 +357,9 @@ Test automation for M365 security posture:
 Graph agent skill:
 - https://www.skills.sh/merill/msgraph/msgraph
 
+Azure certification questions:
+- https://drilling-azure.de/practice/
+
 <!-- TOC --><a name="windows"></a>
 ## Windows
 
