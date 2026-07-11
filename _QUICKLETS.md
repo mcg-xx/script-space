@@ -432,9 +432,15 @@ Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]
 # Check external ip address
 
 ```bash
+# 1
 curl ifconfig.me/all
+# 2
+curl ipinfo.io
 ```
 
 ```powershell
+# 1
 (Invoke-WebRequest ifconfig.me/all).Content
+# 2
+(Invoke-WebRequest ipinfo.io).Content
 ```
