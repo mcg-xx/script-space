@@ -330,6 +330,33 @@ Entra Roles - Least privileged
 - https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/delegate-by-task
 - https://entrarolelens.aboutcloud.io/
 
+Azure Updates:
+- https://azure.microsoft.com/en-us/updates
+
+M365 - Roadmap:
+- https://www.microsoft.com/de-de/microsoft-365/roadmap#Roadmap
+
+M365 - Message Center + Roadmap:
+- https://mc.merill.net/
+
+Azure Portals - List of Microsoft portals:
+- https://msportals.io/
+
+Azure Portals - List of Microsoft portals: + Browser extension:
+- https://cmd.ms/
+
+PowerShell modules for Azure & M365 - keep track of the current Official Microsoft PowerShell modules to administer M365 and Azure:
+- https://msshells.net/
+
+X-Ray vision into Microsoft Graph API calls:
+- https://graphxray.merill.net/
+
+Test automation for M365 security posture:
+- https://maester.dev/
+
+Graph agent skill:
+- https://www.skills.sh/merill/msgraph/msgraph
+
 <!-- TOC --><a name="windows"></a>
 ## Windows
 
