@@ -15,11 +15,11 @@
    * [Write stream of text to specific port (Connection testing SIEM)](#write-stream-of-text-to-specific-port-connection-testing-siem)
    * [Write stream of data in a background job (Connection testing SIEM)](#write-stream-of-data-in-a-background-job-connection-testing-siem)
    * [Find the path of a background process (Job)](#find-the-path-of-a-background-process-job)
-   * [Fast creating directory + executable file inside](#fast-creating-directory-executable-file-inside)
-      + [Parameter "-" in command structure](#parameter-in-command-structure)
+   * [Fast creating directory and executable file inside](#fast-creating-directory-and-executable-file-inside)
+      + [Parameter minus in command structure](#parameter-minus-in-command-structure)
       + [xargs](#xargs)
-         - [Usage - Example](#usage-example)
-         - [Delete every file with a certain pattern in a directory](#delete-every-file-with-a-certain-pattern-in-a-directory)
+         - [xargs: Usage Example](#xargs-usage-example)
+         - [xargs: Delete every file with a certain pattern in a directory](#xargs-delete-every-file-with-a-certain-pattern-in-a-directory)
       + [Output and follow every file in path](#output-and-follow-every-file-in-path)
       + [Pipestatus output of every command](#pipestatus-output-of-every-command)
    * [Useful history file manilpulations](#useful-history-file-manilpulations)
@@ -40,7 +40,7 @@
 - [Elastic](#elastic)
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
-   * [Usefule sites - Widgets:](#usefule-sites-widgets)
+   * [Usefule sites for Widgets](#usefule-sites-for-widgets)
 - [Check open ports (GRC)](#check-open-ports-grc)
 - [Check external ip address](#check-external-ip-address)
 
@@ -155,15 +155,15 @@ ls -l /proc/2222/cwd
 # lrwxrwxrwx 1 username_x username_x 0 Aug  2 22:22 /proc/2222/cwd -> /home/username_x/my_scripts
 ```
 
-<!-- TOC --><a name="fast-creating-directory-executable-file-inside"></a>
-## Fast creating directory + executable file inside
+<!-- TOC --><a name="fast-creating-directory-and-executable-file-inside"></a>
+## Fast creating directory and executable file inside
 
 ```bash
 mkdir DIRECTORY_NAME && cd $_ && touch FILENAME && chmod +x $_ && vi $_
 ```
 
-<!-- TOC --><a name="parameter-in-command-structure"></a>
-### Parameter "-" in command structure
+<!-- TOC --><a name="parameter-minus-in-command-structure"></a>
+### Parameter minus in command structure
 
 * The dash is kind of like a parameter in this case
 
@@ -180,8 +180,8 @@ echo hello | cat foo.txt - bar.txt
 <!-- TOC --><a name="xargs"></a>
 ### xargs
 
-<!-- TOC --><a name="usage-example"></a>
-#### Usage - Example
+<!-- TOC --><a name="xargs-usage-example"></a>
+#### xargs: Usage example
 
 * Many commands output lists of filenames, strings, or tokens separated by newlines. But other commands expect arguments on a single line. xargs bridges this gap.
 * `xargs` collapses whitespace (Including newlines) into spaces by default.
@@ -196,8 +196,8 @@ echo -e "dir1\ndir2\ndir3" | xargs mkdir
 # Three directories "dir1", "dir2" and "dir3"
 ```
 
-<!-- TOC --><a name="delete-every-file-with-a-certain-pattern-in-a-directory"></a>
-#### Delete every file with a certain pattern in a directory
+<!-- TOC --><a name="xargs-delete-every-file-with-a-certain-pattern-in-a-directory"></a>
+#### xargs: Delete every file with a certain pattern in a directory
 
 ```bash
 find -name "*.txt" | xargs rm
@@ -416,8 +416,8 @@ Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]
 <!-- TOC --><a name="swimlane"></a>
 # Swimlane
 
-<!-- TOC --><a name="usefule-sites-widgets"></a>
-## Usefule sites - Widgets:
+<!-- TOC --><a name="usefule-sites-for-widgets"></a>
+## Usefule sites for Widgets
 
 - [Swimlane - SwimlaneElement Guide](https://swimlane.github.io/custom-widgets/swimlane-element/)
 - [Swimlane - Custom Widget - Header](https://swimlane.github.io/custom-widgets/local/header-chart/)
