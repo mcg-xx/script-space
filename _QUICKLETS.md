@@ -1,6 +1,5 @@
 <!-- TOC start -->
 
-- [Info - Useful commands](#info-useful-commands)
 - [csv](#csv)
    * [Get last column with regex](#get-last-column-with-regex)
 - [uv](#uv)
@@ -45,9 +44,6 @@
 - [Check external ip address](#check-external-ip-address)
 
 <!-- TOC end -->
-
-<!-- TOC --><a name="info-useful-commands"></a>
-# Info - Useful commands
 
 <!-- TOC --><a name="csv"></a>
 # csv
