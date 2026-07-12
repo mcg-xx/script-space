@@ -1,71 +1,171 @@
-# Creates TCP/UDP sockets and logs received data
+#!/usr/bin/env python3
 
+import argparse
 import socket
 import threading
+import sys
 
-UDP_PORT_START = 40000
-TCP_PORT_START = 41000
-UDP_BIND_ADDRESS = "127.0.0.1"
-TCP_BIND_ADDRESS = "127.0.0.1"
-NUM_PORTS = 20
+shutdown_event = threading.Event()
 
+#############
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Reserve a range of TCP and UDP ports."
+    )
 
-def udp_sink(port):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.bind((UDP_BIND_ADDRESS, port))
+    parser.add_argument(
+        "--udp-start",
+        type=int,
+        default=40000,
+        help="First UDP port (default: 40000)",
+    )
 
-    while True:
-        data, (src_ip, src_port) = sock.recvfrom(65535)
-        message = data.decode("utf-8", errors="replace")
-        print(
-            f"[UDP {port}] {src_ip}:{src_port} -> {message!r}",
-            flush=True,
-        )
+    parser.add_argument(
+        "--tcp-start",
+        type=int,
+        default=41000,
+        help="First TCP port (default: 41000)",
+    )
 
+    parser.add_argument(
+        "--count",
+        type=int,
+        default=20,
+        help="Number of ports to reserve (default: 20)",
+    )
 
-def tcp_sink(port):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind((TCP_BIND_ADDRESS, port))
-    sock.listen()
+    parser.add_argument(
+        "--udp-bind",
+        default="127.0.0.1",
+        help="UDP bind address (default: 127.0.0.1)",
+    )
 
-    while True:
-        conn, (src_ip, src_port) = sock.accept()
-        with conn:
-            while True:
+    parser.add_argument(
+        "--tcp-bind",
+        default="127.0.0.1",
+        help="TCP bind address (default: 127.0.0.1)",
+    )
+
+    return parser.parse_args()
+#############
+
+#############
+def udp_sink(bind_address: str, port: int):
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.bind((bind_address, port))
+
+            print(f"[UDP {port}] Listening on {bind_address}:{port}")
+
+            while not shutdown_event.is_set():
+                try:
+                    data, (src_ip, src_port) = sock.recvfrom(65535)
+
+                    print(
+                        f"[UDP {port}] "
+                        f"{src_ip}:{src_port} -> {format_payload(data)}",
+                        flush=True,
+                    )
+
+                except OSError:
+                    break
+
+    except OSError as e:
+        print(f"[UDP {port}] Failed to bind: {e}", file=sys.stderr)
+#############
+
+#############
+def tcp_client(conn: socket.socket, addr, port: int):
+    src_ip, src_port = addr
+
+    with conn:
+        while True:
+            try:
                 data = conn.recv(65535)
+
                 if not data:
                     break
 
-                message = data.decode("utf-8", errors="replace")
                 print(
-                    f"[TCP {port}] {src_ip}:{src_port} -> {message!r}",
+                    f"[TCP {port}] "
+                    f"{src_ip}:{src_port} -> {format_payload(data)}",
                     flush=True,
                 )
 
+            except (ConnectionResetError, OSError):
+                break
+#############
 
+#############
+def tcp_sink(bind_address: str, port: int):
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.bind((bind_address, port))
+            sock.listen()
+
+            print(f"[TCP {port}] Listening on {bind_address}:{port}")
+
+            while not shutdown_event.is_set():
+                try:
+                    conn, addr = sock.accept()
+
+                    threading.Thread(
+                        target=tcp_client,
+                        args=(conn, addr, port),
+                        daemon=True,
+                    ).start()
+
+                except OSError:
+                    break
+
+    except OSError as e:
+        print(f"[TCP {port}] Failed to bind: {e}", file=sys.stderr)
+#############
+
+#############
+def format_payload(data: bytes) -> str:
+    return repr(data.decode("utf-8", errors="replace"))
+#############
+
+#############
 def main():
-    for i in range(NUM_PORTS):
+    args = parse_args()
+
+    for i in range(args.count):
         threading.Thread(
             target=udp_sink,
-            args=(UDP_PORT_START + i,),
+            args=(args.udp_bind, args.udp_start + i),
             daemon=True,
         ).start()
 
         threading.Thread(
             target=tcp_sink,
-            args=(TCP_PORT_START + i,),
+            args=(args.tcp_bind, args.tcp_start + i),
             daemon=True,
         ).start()
 
-    # UDP output
-    print(f"Bind address '{UDP_BIND_ADDRESS}' - UDP Ports: {UDP_PORT_START}-{UDP_PORT_START + NUM_PORTS - 1}")
-    
-    # TCP output
-    print(f"Bind address '{TCP_BIND_ADDRESS}' - TCP Ports: {TCP_PORT_START}-{TCP_PORT_START + NUM_PORTS - 1}")
+    print()
+    print("Port reservation active")
+    print("-----------------------")
+    print(
+        f"UDP : {args.udp_bind}:{args.udp_start}"
+        f"-{args.udp_start + args.count - 1}"
+    )
+    print(
+        f"TCP : {args.tcp_bind}:{args.tcp_start}"
+        f"-{args.tcp_start + args.count - 1}"
+    )
+    print()
+    print("Press Ctrl+C to terminate.")
+    print()
 
-    threading.Event().wait()
+    try:
+        shutdown_event.wait()
 
+    except KeyboardInterrupt:
+        print("\nStopping...")
+        shutdown_event.set()
+#############
 
 if __name__ == "__main__":
     main()
