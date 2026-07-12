@@ -2,6 +2,8 @@
 
 - [csv](#csv)
    * [Get last column with regex](#get-last-column-with-regex)
+- [edr](#edr)
+   * [Test EDR with EICAR file](#test-edr-with-eicar-file)
 - [uv](#uv)
    * [Specific versions with multiline commands in python](#specific-versions-with-multiline-commands-in-python)
    * [Get cached python versions (Alias variant)](#get-cached-python-versions-alias-variant)
@@ -63,6 +65,17 @@
 ```csv
 header1,header2
 "text 1, text 1.1",text2
+```
+
+<!-- TOC --><a name="edr"></a>
+# edr
+
+<!-- TOC --><a name="test-edr-with-eicar-file"></a>
+## Test EDR with EICAR file
+* Execute the following command on a Linux/Windows host.
+
+```shell
+echo 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > eicar.txt
 ```
 
 <!-- TOC --><a name="uv"></a>
