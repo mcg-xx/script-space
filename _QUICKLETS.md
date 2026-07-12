@@ -360,6 +360,9 @@ Graph agent skill:
 Azure certification questions:
 - https://drilling-azure.de/practice/
 
+Install winget on Windows 11 IoT Enterprise LTSC
+- https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/deployment/install-winget-windows-iot
+
 <!-- TOC --><a name="windows"></a>
 ## Windows
 
