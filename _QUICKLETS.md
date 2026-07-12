@@ -36,6 +36,7 @@
       + [History](#history)
       + [Remove Xbox Gaming Overlay](#remove-xbox-gaming-overlay)
       + [Copy last n-hours of event log channel](#copy-last-n-hours-of-event-log-channel)
+      + [Start settings application via CLI](#start-settings-application-via-cli)
 - [Elastic](#elastic)
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
@@ -407,6 +408,19 @@ Get-AppxPackage -AllUsers Microsoft.XboxGamingOverlay | Remove-AppxPackage
 ```powershell
 wevtutil.exe epl 'Windows PowerShell' C:\Temp\Security_last2h.evtx /q:"*[System[TimeCreated[timediff(@SystemTime) <= 7200000]]]" /ow:true
 # 7200000 = 2 hours in milliseconds
+```
+
+<!-- TOC --><a name="start-settings-application-via-cli"></a>
+### Start settings application via CLI
+
+- Start the settings application of Windows from a CLI
+- List of available URI references (E.g., windowsupdate): [Link](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings#ms-settings-uri-scheme-reference)
+
+```powershell
+# General start
+start ms-settings:
+# Open windows update section
+start ms-settings:windowsupdate
 ```
 
 <!-- TOC --><a name="elastic"></a>
