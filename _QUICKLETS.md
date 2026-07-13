@@ -332,6 +332,9 @@ echo "hello" | nc -zv localhost 41001
 <!-- TOC --><a name="qemu-and-kvm-clone-machine-via-cli"></a>
 ## QEMU and KVM clone machine via CLI
 
+* Copies and setups a cloned machine. Adjust the values accordingly.
+* Manual page: [Link](https://linux.die.net/man/1/virt-install)
+
 ```bash
 # Copy the machine image
 cp /var/lib/libvirt/images/<MACHINE_TO_COPY>.qcow2 /var/lib/libvirt/images/<NEW_MACHINE>.qcow2
