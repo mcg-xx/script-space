@@ -31,6 +31,7 @@
    * [Resize disk](#resize-disk)
    * [Ignore case with autocomplete](#ignore-case-with-autocomplete)
    * [echo alternative](#echo-alternative)
+   * [QEMU and KVM clone machine via CLI](#qemu-and-kvm-clone-machine-via-cli)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -326,6 +327,33 @@ set completion-ignore-case on
 nc -zv localhost 41001 <<< "hello"
 # Aquivalent to this
 echo "hello" | nc -zv localhost 41001
+```
+
+<!-- TOC --><a name="qemu-and-kvm-clone-machine-via-cli"></a>
+## QEMU and KVM clone machine via CLI
+
+```bash
+# Copy the machine image
+cp /var/lib/libvirt/images/<MACHINE_TO_COPY>.qcow2 /var/lib/libvirt/images/<NEW_MACHINE>.qcow2
+
+# Prepare the new machine
+# Ignores the user-account and ssh-userdir. ssh-userdir can be removed but without user-account there is no user after copying
+virt-sysprep --operations all,-user-account,-ssh-userdir -a /var/lib/libvirt/images/<NEW_MACHINE>.qcow2
+
+# Values for the new machine
+virt-install \
+--connect=qemu:///system \
+--name <NEW_MACHINE> \
+--memory 6144 \
+--osinfo=ubuntu24.04 \
+--vcpus=6 \
+--disk path=/var/lib/libvirt/images/<NEW_MACHINE>.qcow2,bus=virtio,size=45 \
+--graphics vnc \
+--network bridge=virbr0,model=virtio \
+--import
+
+# Can be started from CLI like this:
+virsh --connect qemu:///system start <NEW_MACHINE>
 ```
 
 <!-- TOC --><a name="microsoft"></a>
