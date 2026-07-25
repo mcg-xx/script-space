@@ -23,7 +23,7 @@
          - [xargs: Delete every file with a certain pattern in a directory](#xargs-delete-every-file-with-a-certain-pattern-in-a-directory)
       + [Output and follow every file in path](#output-and-follow-every-file-in-path)
       + [Pipestatus output of every command](#pipestatus-output-of-every-command)
-   * [Useful history file manilpulations](#useful-history-file-manilpulations)
+   * [Useful history file manipulations](#useful-history-file-manipulations)
       + [Deactivation](#deactivation)
       + [Immediate saving](#immediate-saving)
          - [Note:](#note)
@@ -43,17 +43,15 @@
 - [Elastic](#elastic)
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
-   * [Usefule sites for Widgets](#usefule-sites-for-widgets)
+   * [Useful sites for Widgets](#useful-sites-for-widgets)
 - [Check open ports (GRC)](#check-open-ports-grc)
 - [Check external ip address](#check-external-ip-address)
 
 <!-- TOC end -->
 
-<!-- TOC --><a name="csv"></a>
-# csv
+# [csv](#csv)
 
-<!-- TOC --><a name="get-last-column-with-regex"></a>
-## Get last column with regex
+## [Get last column with regex](#Get-last-column-with-regex)
 * Extract the last column from a .csv file
 ```regex
 ^.*,([^,\r\n]*)$
@@ -68,22 +66,18 @@ header1,header2
 "text 1, text 1.1",text2
 ```
 
-<!-- TOC --><a name="edr"></a>
-# edr
+# [edr](#edr)
 
-<!-- TOC --><a name="test-edr-with-eicar-file"></a>
-## Test EDR with EICAR file
+## [Test EDR with EICAR file](#Test-EDR-with-EICAR-file)
 * Execute the following command on a Linux/Windows host.
 
 ```shell
 echo 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > eicar.txt
 ```
 
-<!-- TOC --><a name="uv"></a>
-# uv
+# [uv](#uv)
 
-<!-- TOC --><a name="specific-versions-with-multiline-commands-in-python"></a>
-## Specific versions with multiline commands in python
+## [Specific versions with multiline commands in python](#specific-versions-with-multiline-commands-in-python)
 * Minimum version 3.7
 
 ```python
@@ -91,19 +85,16 @@ uvx python@3.08 -c "import random; print(random.randint(0,12))"
 uvx python@3.12 -c "import random; print(random.randint(0,12))"
 ```
 
-<!-- TOC --><a name="get-cached-python-versions-alias-variant"></a>
-## Get cached python versions (Alias variant)
+## [Get cached python versions (Alias variant)](#get-cached-python-versions-alias-variant)
 * Versions are saved in: `~/.cache/uv/environments-v2/`
 
 ```bash
 alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.cfg | cut -d '=' -f2 | tr -d ' '"
 ```
 
-<!-- TOC --><a name="scp"></a>
-# scp
+# [scp](#scp)
 
-<!-- TOC --><a name="copy-folder-sub-folders"></a>
-## Copy folder + sub-folders
+## [Copy folder + sub-folders](#copy-folder-sub-folders)
 
 * Copy folder with all sub-folders to another machine
 
@@ -111,11 +102,9 @@ alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.
 scp -r "$env:USERPROFILE/Downloads/folder/" USERNAME@192.168.136.134:/home/USERNAME/folder/
 ```
 
-<!-- TOC --><a name="ssh"></a>
-# ssh
+# [ssh](#ssh)
 
-<!-- TOC --><a name="local-port-forwarding-background"></a>
-## Local port forwarding (Background)
+## [Local port forwarding (Background)](#local-port-forwarding-background)
 
 * localhost:15432 ──SSH──▶ testuser1@192.168.2.123:5432
 
@@ -123,8 +112,7 @@ scp -r "$env:USERPROFILE/Downloads/folder/" USERNAME@192.168.136.134:/home/USERN
 ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
 ```
 
-<!-- TOC --><a name="reverse-method"></a>
-## Reverse method
+## [Reverse method](#reverse-method)
 
 * testuser1@192.168.2.123:5432 ──SSH──▶ localhost:15432
 
@@ -132,25 +120,21 @@ ssh -N -L 15432:localhost:5432 testuser1@192.168.2.123
 ssh -R 5432:localhost:15432 testuser1@192.168.2.123
 ```
 
-<!-- TOC --><a name="linuxunix"></a>
-# Linux/Unix
+# [Linux/Unix](#linuxunix)
 
-<!-- TOC --><a name="write-stream-of-text-to-specific-port-connection-testing-siem"></a>
-## Write stream of text to specific port (Connection testing SIEM)
+## [Write stream of text to specific port (Connection testing SIEM)](#write-stream-of-text-to-specific-port-connection-testing-siem)
 
 ```bash
 logger --server localhost --port 9514 --tcp
 ```
 
-<!-- TOC --><a name="write-stream-of-data-in-a-background-job-connection-testing-siem"></a>
-## Write stream of data in a background job (Connection testing SIEM)
+## [Write stream of data in a background job (Connection testing SIEM)](#write-stream-of-data-in-a-background-job-connection-testing-siem)
 
 ```bash
 while true; do echo "Test5" | nc -u 0.0.0.0 19999 -q0; sleep 1; done &
 ```
 
-<!-- TOC --><a name="find-the-path-of-a-background-process-job"></a>
-## Find the path of a background process (Job)
+## [Find the path of a background process (Job)](#find-the-path-of-a-background-process-job)
 - Shows the current jobs and their corresponding PID (Process ID)
 
 ```bash
@@ -166,15 +150,13 @@ ls -l /proc/2222/cwd
 # lrwxrwxrwx 1 username_x username_x 0 Aug  2 22:22 /proc/2222/cwd -> /home/username_x/my_scripts
 ```
 
-<!-- TOC --><a name="fast-creating-directory-and-executable-file-inside"></a>
-## Fast creating directory and executable file inside
+## [Fast creating directory and executable file inside](#fast-creating-directory-and-executable-file-inside)
 
 ```bash
 mkdir DIRECTORY_NAME && cd $_ && touch FILENAME && chmod +x $_ && vi $_
 ```
 
-<!-- TOC --><a name="parameter-minus-in-command-structure"></a>
-### Parameter minus in command structure
+### [Parameter minus in command structure](#parameter-minus-in-command-structure)
 
 * The dash is kind of like a parameter in this case
 
@@ -188,11 +170,9 @@ echo hello | cat foo.txt - bar.txt
 # test2
 ```
 
-<!-- TOC --><a name="xargs"></a>
-### xargs
+### [xargs](#xargs)
 
-<!-- TOC --><a name="xargs-usage-example"></a>
-#### xargs: Usage example
+#### [xargs: Usage example](#xargs-usage-example)
 
 * Many commands output lists of filenames, strings, or tokens separated by newlines. But other commands expect arguments on a single line. xargs bridges this gap.
 * `xargs` collapses whitespace (Including newlines) into spaces by default.
@@ -207,22 +187,19 @@ echo -e "dir1\ndir2\ndir3" | xargs mkdir
 # Three directories "dir1", "dir2" and "dir3"
 ```
 
-<!-- TOC --><a name="xargs-delete-every-file-with-a-certain-pattern-in-a-directory"></a>
-#### xargs: Delete every file with a certain pattern in a directory
+#### [xargs: Delete every file with a certain pattern in a directory](#xargs-delete-every-file-with-a-certain-pattern-in-a-directory)
 
 ```bash
 find -name "*.txt" | xargs rm
 ```
 
-<!-- TOC --><a name="output-and-follow-every-file-in-path"></a>
-### Output and follow every file in path
+### [Output and follow every file in path](#output-and-follow-every-file-in-path)
 
 ```bash
 tail -f ./*.log*
 ```
 
-<!-- TOC --><a name="pipestatus-output-of-every-command"></a>
-### Pipestatus output of every command
+### [Pipestatus output of every command](#pipestatus-output-of-every-command)
 
 * Example:
 ```bash
@@ -233,13 +210,11 @@ echo "${PIPESTATUS[@]}"
 ```
 
 
-<!-- TOC --><a name="useful-history-file-manilpulations"></a>
-## Useful history file manilpulations
+## [Useful history file manipulations](#useful-history-file-manipulations)
 
 * Source: [URL](https://wiki.ubuntuusers.de/Bash/#Deaktivierung)
 
-<!-- TOC --><a name="deactivation"></a>
-### Deactivation
+### [Deactivation](#deactivation)
 Under certain circumstances it can make sense to disable the Bash history, at least for **root**. To do this, you need to add the following line to the file `~/.bashrc`.
 
 ```bash
@@ -248,8 +223,7 @@ unset HISTFILE
 
 and delete the file `~/.bash_history`.
 
-<!-- TOC --><a name="immediate-saving"></a>
-### Immediate saving
+### [Immediate saving](#immediate-saving)
 
 You can also configure the history to be saved immediately after the execution of each command. This helps, for example, with the problem in some versions such as Ubuntu 14.04 and other variants where the history is not saved unless you type exit. Another advantage is that the complete history can be made available directly in newly opened terminal tabs, even if the other tabs have not yet been closed. 
 
@@ -259,22 +233,20 @@ To do this, add the following line to the file `~/.bashrc`:
 PROMPT_COMMAND="history -a"
 ```
 
-If you want the history from all tabs or windows that are open in parallel to be saved after each command and thus made immediately available to every other already opened tab—without having to open a new tab—add the following line instead:
+If you want the history from all tabs or windows that are open in parallel to be saved after each command and thus made immediately available to every other already opened tab-without having to open a new tab-add the following line instead:
 
 ```bash
 PROMPT_COMMAND="history -a; history -c; history -r"
 ```
 
-<!-- TOC --><a name="note"></a>
-#### Note:
+#### [Note:](#note)
 
 In this case, the temporary history list is first appended to and saved in the history file. Then the history list is cleared, and finally the complete history is reloaded from the history file so that the full history is immediately available in the scrollable list.
 Although this solution may initially sound like the most advantageous for many purposes, it has the drawback that repeating the last command from the same tab using the arrow keys is no longer directly possible. Commands from other tabs may be inserted ahead of it, meaning you may have to press the Up arrow multiple times.
 
-<!-- TOC --><a name="warning"></a>
-### Warning!
+### [Warning!](#warning)
 If, for example, this was a delete command for the current directory, confirming the wrong command carelessly can have very undesirable consequences.
-However, this approach makes all commands, options, and parameters immediately available in all tabs, without having to copy them into new tabs when they are needed there for further operations. To do this, it is sufficient to briefly press ⏎ once in the tab where you need the complete history from all tabs immediately, so that the history from all tabs is reloaded there.
+However, this approach makes all commands, options, and parameters immediately available in all tabs, without having to copy them into new tabs when they are needed there for further operations. To do this, it is sufficient to briefly press enter once in the tab where you need the complete history from all tabs immediately, so that the history from all tabs is reloaded there.
 
 Combining history for all Bash instances
 When working with multiple terminals at the same time, each terminal normally keeps its own separate history. However, all commands can be merged into a single history. To do this, add the following line at the end of `~/.bashrc`:
@@ -283,10 +255,10 @@ When working with multiple terminals at the same time, each terminal normally ke
 PROMPT_COMMAND="history -a; history -c; history -r; $PROMPT_COMMAND"
 ```
 
-With history -a, the current Bash session’s history is appended to a shared history file. Then history -c clears the history of the terminal window, and history -r reloads the entire, complete history.
+With history -a, the current Bash session's history is appended to a shared history file. Then history -c clears the history of the terminal window, and history -r reloads the entire, complete history.
 
-<!-- TOC --><a name="resize-disk></a>
-## Resize disk
+
+## [Resize disk](#resize-disk)
 
 1. Get current disk space with:
 
@@ -310,8 +282,7 @@ sudo pvresize /dev/vda3
 sudo lvextend -l +100%FREE -r /dev/mapper/ubuntu--vg-ubuntu--lv
 ```
 
-<!-- TOC --><a name="ignore-case-with-autocomplete"></a>
-## Ignore case with autocomplete
+## [Ignore case with autocomplete](#ignore-case-with-autocomplete)
 
 1. Create a file named `.inputrc` inside the home folder of the user
 2. Input the following line inside the file:
@@ -320,8 +291,7 @@ sudo lvextend -l +100%FREE -r /dev/mapper/ubuntu--vg-ubuntu--lv
 set completion-ignore-case on
 ```
 
-<!-- TOC --><a name="echo-alternative"></a>
-## echo alternative
+## [echo alternative](#echo-alternative)
 
 ```bash
 nc -zv localhost 41001 <<< "hello"
@@ -329,8 +299,7 @@ nc -zv localhost 41001 <<< "hello"
 echo "hello" | nc -zv localhost 41001
 ```
 
-<!-- TOC --><a name="qemu-and-kvm-clone-machine-via-cli"></a>
-## QEMU and KVM clone machine via CLI
+## [QEMU and KVM clone machine via CLI](#qemu-and-kvm-clone-machine-via-cli)
 
 * Copies and setups a cloned machine. Adjust the values accordingly.
 * Manual page: [Link](https://linux.die.net/man/1/virt-install)
@@ -359,11 +328,9 @@ virt-install \
 virsh --connect qemu:///system start <NEW_MACHINE>
 ```
 
-<!-- TOC --><a name="microsoft"></a>
-# Microsoft
+# [Microsoft](#microsoft)
 
-<!-- TOC --><a name="useful-sites"></a>
-## Useful sites:
+## [Useful sites:](#useful-sites)
 
 Changes of the last 12 months:
 - https://www.microsoft.com/licensing/terms/product/changes/EAEAS
@@ -408,11 +375,9 @@ Azure certification questions:
 Install winget on Windows 11 IoT Enterprise LTSC
 - https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/deployment/install-winget-windows-iot
 
-<!-- TOC --><a name="windows"></a>
-## Windows
+## [Windows](#windows)
 
-<!-- TOC --><a name="find-out-which-installation-language-has-been-used"></a>
-### Find out which installation language has been used
+### [Find out which installation language has been used](#find-out-which-installation-language-has-been-used)
 * [LCID - Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8)
 
 ```powershell
@@ -425,8 +390,7 @@ $installLangCode = $installLang.InstallLanguage
 $installLangCode
 ```
 
-<!-- TOC --><a name="history"></a>
-### History 
+### [History](#history)
 
 - Shows path of the history file from the current process (Terminal, PowerShell extension for VSCode, ...)
 - INFO: `Get-History` shows only the history of the current session, not the complete history!
@@ -435,8 +399,7 @@ $installLangCode
 (Get-PSReadLineOption).HistorySavePath
 ```
 
-<!-- TOC --><a name="remove-xbox-gaming-overlay"></a>
-### Remove XBox Gaming Overlay 
+### [Remove XBox Gaming Overlay](#remove-xbox-gaming-overlay)
 
 - Removes the XBox gaming overlay from the system (Win + G)
 
@@ -444,8 +407,7 @@ $installLangCode
 Get-AppxPackage -AllUsers Microsoft.XboxGamingOverlay | Remove-AppxPackage
 ```
 
-<!-- TOC --><a name="copy-last-n-hours-of-event-log-channel"></a>
-### Copy last n-hours of event log channel
+### [Copy last n-hours of event log channel](#copy-last-n-hours-of-event-log-channel)
 
 - Copies the last n-hours into a file.
 
@@ -454,8 +416,7 @@ wevtutil.exe epl 'Windows PowerShell' C:\Temp\Security_last2h.evtx /q:"*[System[
 # 7200000 = 2 hours in milliseconds
 ```
 
-<!-- TOC --><a name="start-settings-application-via-cli"></a>
-### Start settings application via CLI
+### [Start settings application via CLI](#start-settings-application-via-cli)
 
 - Start the settings application of Windows from a CLI
 - List of available URI references (E.g., windowsupdate): [Link](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings#ms-settings-uri-scheme-reference)
@@ -467,11 +428,9 @@ start ms-settings:
 start ms-settings:windowsupdate
 ```
 
-<!-- TOC --><a name="elastic"></a>
-# Elastic
+# [Elastic](#elastic)
 
-<!-- TOC --><a name="lucene-syntax-examples"></a>
-## Lucene syntax examples
+## [Lucene syntax examples](#lucene-syntax-examples)
 
 * Source: [Link](https://mpolinowski.github.io/docs/DevOps/Elasticsearch/2022-02-04--kibana-v8-search-queries/2022-02-04/#lucene-query-language)
 
@@ -500,23 +459,19 @@ Regex for valid IPv4 addresses* | `/(([0-2]*[0-9]+[0-9]+)\.([0-2]*[0-9]+[0-9]+)\
 Regex to find all versions between 7 and 8 | `agent.version:/[7-8]\.[0-9]\.[0-9]/`
 
 
-<!-- TOC --><a name="swimlane"></a>
-# Swimlane
+# [Swimlane](#swimlane)
 
-<!-- TOC --><a name="usefule-sites-for-widgets"></a>
-## Usefule sites for Widgets
+## [Useful sites for Widgets](#usefule-sites-for-widgets)
 
 - [Swimlane - SwimlaneElement Guide](https://swimlane.github.io/custom-widgets/swimlane-element/)
 - [Swimlane - Custom Widget - Header](https://swimlane.github.io/custom-widgets/local/header-chart/)
 
-<!-- TOC --><a name="check-open-ports-grc"></a>
-# Check open ports (GRC)
+# [Check open ports (GRC)](#check-open-ports-grc)
 
 - Checks open ports, e.g. tests open ports from 0-1055
 - Link: [Check ports](https://www.grc.com/shieldsup)
 
-<!-- TOC --><a name="check-external-ip-address"></a>
-# Check external ip address
+# [Check external ip address](#check-external-ip-address)
 
 ```bash
 # 1
