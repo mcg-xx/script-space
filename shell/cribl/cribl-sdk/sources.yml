@@ -1,0 +1,98 @@
+categories:
+# TCP
+  syslog_clean:
+    protocol: tcp
+    port: 5141
+
+  syslog_ransom_v1:
+    protocol: tcp
+    port: 5140
+
+  syslog_ransom_v2:
+    protocol: tcp
+    port: 5152
+
+  windows_eventlog:
+    protocol: tcp
+    port: 5142
+
+  windows_sysmon:
+    protocol: tcp
+    port: 5143
+
+  qualysguard_scan:
+    protocol: tcp
+    port: 5144
+
+  servicenow_search:
+    protocol: tcp
+    port: 5145
+
+  azure_vm_details:
+    protocol: tcp
+    port: 5147
+
+  elastic_hits:
+    protocol: tcp
+    port: 5148
+
+  dns:
+    protocol: tcp
+    port: 5149
+
+  container:
+    protocol: tcp
+    port: 5150
+
+  http:
+    protocol: tcp
+    port: 5151
+
+# UDP
+  udp_syslog_clean:
+    protocol: udp
+    port: 5152
+
+  udp_syslog_ransom_v1:
+    protocol: udp
+    port: 5153
+
+  udp_syslog_ransom_v2:
+    protocol: udp
+    port: 5154
+
+  udp_windows_eventlog:
+    protocol: udp
+    port: 5155
+
+  udp_windows_sysmon:
+    protocol: udp
+    port: 5156
+
+  udp_qualysguard_scan:
+    protocol: udp
+    port: 5157
+
+  udp_servicenow_search:
+    protocol: udp
+    port: 5158
+
+  udp_azure_vm_details:
+    protocol: udp
+    port: 5159
+
+  udp_elastic_hits:
+    protocol: udp
+    port: 5160
+
+  udp_dns:
+    protocol: udp
+    port: 5161
+
+  udp_container:
+    protocol: udp
+    port: 5162
+
+  udp_http:
+    protocol: udp
+    port: 5163
