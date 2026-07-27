@@ -291,6 +291,13 @@ sudo lvextend -l +100%FREE -r /dev/mapper/ubuntu--vg-ubuntu--lv
 set completion-ignore-case on
 ```
 
+3. Another variant is to add the following into `.bashrc`
+
+```bash
+# Ignore case with autocomplete
+bind 'set completion-ignore-case on'
+```
+
 ## [echo alternative](#echo-alternative)
 
 ```bash
