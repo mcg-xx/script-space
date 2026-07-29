@@ -34,8 +34,17 @@ RESOURCE_TYPE_ALIASES = {
     "destinations": "destinations",
 }
 
-CONTROL_FIELDS = {"cribl_skip", "cribl_skip_reason"}
+CONTROL_FIELDS = {
+    "cribl_skip",
+    "cribl_skip_reason",
+    "cribl_require_resolved",
+    "cribl_require_resolved_reason",
+}
 PLACEHOLDER_PATTERN = re.compile(r"\bREPLACE(?:_[A-Z0-9]+)+\b", re.IGNORECASE)
+UUID_PATTERN = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-"
+    r"[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+)
 REDACTED_VALUE = "***REDACTED***"
 SENSITIVE_KEY_FRAGMENTS = (
     "password",
@@ -156,9 +165,10 @@ def parse_arguments() -> argparse.Namespace:
         "--allow-placeholders",
         action="store_true",
         help=(
-            "Permit values such as REPLACE_SECRET to be sent to Cribl. By "
-            "default, template entries containing unresolved placeholders are "
-            "skipped before any API call."
+            "Permit unresolved REPLACE_* values only for ordinary template "
+            "entries. Entries marked cribl_require_resolved remain held because "
+            "Cribl validates their credentials, identifiers, URLs, or external "
+            "resources during creation."
         ),
     )
 
@@ -488,14 +498,65 @@ def redact_sensitive_values(value: Any) -> Any:
     return value
 
 
+def config_flag_enabled(value: Any) -> bool:
+    """Interpret YAML booleans and common string equivalents consistently."""
+
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
 def explicit_skip_reason(config: Mapping[str, Any]) -> str | None:
-    if not bool(config.get("cribl_skip", False)):
+    if not config_flag_enabled(config.get("cribl_skip", False)):
         return None
 
     reason = config.get("cribl_skip_reason")
     if isinstance(reason, str) and reason.strip():
         return reason.strip()
     return "cribl_skip is enabled for this entry"
+
+
+def required_resolved_reason(config: Mapping[str, Any]) -> str | None:
+    """Return why unresolved values must never be sent for this entry."""
+
+    if not config_flag_enabled(config.get("cribl_require_resolved", False)):
+        return None
+
+    reason = config.get("cribl_require_resolved_reason")
+    if isinstance(reason, str) and reason.strip():
+        return reason.strip()
+    return (
+        "cribl_require_resolved is enabled because this connector validates "
+        "external values during creation"
+    )
+
+
+def placeholder_preview(placeholders: list[str], limit: int = 5) -> str:
+    preview = ", ".join(placeholders[:limit])
+    if len(placeholders) > limit:
+        preview += f", ... (+{len(placeholders) - limit} more)"
+    return preview
+
+
+def placeholder_hold_reason(
+    config: Mapping[str, Any],
+    placeholders: list[str],
+    *,
+    allow_placeholders: bool,
+) -> str | None:
+    if not placeholders:
+        return None
+
+    forced_reason = required_resolved_reason(config)
+    if forced_reason:
+        return forced_reason
+
+    if not allow_placeholders:
+        return "unresolved REPLACE_* values are blocked by default"
+
+    return None
 
 
 def _quoted_javascript_literal(value: Any) -> bool:
@@ -525,6 +586,36 @@ def validate_resource_config(
         for key in keys:
             if not is_configured(config.get(key)):
                 errors.append(f"missing required field '{key}'")
+
+    def validate_http_url(field: str) -> None:
+        if not is_configured(config.get(field)):
+            return
+        value = _literal_value(config.get(field))
+        if not value.lower().startswith(("http://", "https://")):
+            errors.append(f"'{field}' must start with http:// or https://")
+
+    def validate_json_object(field: str) -> None:
+        if not is_configured(config.get(field)):
+            return
+        value = config.get(field)
+        if not isinstance(value, str):
+            errors.append(f"'{field}' must be a JSON string containing an object")
+            return
+        try:
+            parsed_value = json.loads(value)
+        except json.JSONDecodeError as exc:
+            errors.append(
+                f"'{field}' must contain valid JSON: {exc.msg} "
+                f"(line {exc.lineno}, column {exc.colno})"
+            )
+            return
+        if not isinstance(parsed_value, Mapping):
+            errors.append(f"'{field}' JSON must contain an object at its root")
+
+    def require_manual_aws_credentials() -> None:
+        auth_method = str(config.get("awsAuthenticationMethod", "auto")).strip()
+        if auth_method == "manual":
+            require("awsApiKey", "awsSecretKey")
 
     if not connector_type:
         return ["missing required field 'type'"]
@@ -585,17 +676,26 @@ def validate_resource_config(
             "client_id",
             "endpointURLConfiguration",
         )
+        validate_http_url("loginUrl")
         mode = str(config.get("endpointURLConfiguration", "")).strip()
         if mode == "url":
             require("url")
+            validate_http_url("url")
         elif mode == "ID":
             require("dcrID", "dceEndpoint", "streamName")
+            validate_http_url("dceEndpoint")
         elif mode:
             errors.append("'endpointURLConfiguration' must be 'url' or 'ID'")
 
-    elif connector_type in {"splunk_hec", "elastic", "cribl_search_engine"}:
+    elif connector_type in {"splunk_hec", "elastic"}:
         if not has_any(config, "url", "urls"):
             errors.append("at least one URL must be configured with 'url' or 'urls'")
+
+    elif connector_type == "cribl_search_engine":
+        if not has_any(config, "url", "urls"):
+            errors.append("at least one URL must be configured with 'url' or 'urls'")
+        if is_configured(config.get("url")):
+            validate_http_url("url")
 
     elif connector_type == "wiz_hec":
         require(
@@ -606,12 +706,22 @@ def validate_resource_config(
         )
         if not has_any(config, "token", "textSecret"):
             errors.append("configure 'token' or 'textSecret'")
+        wiz_environment = _literal_value(config.get("wiz_environment"))
+        if (
+            wiz_environment
+            and not PLACEHOLDER_PATTERN.search(wiz_environment)
+            and wiz_environment.lower() not in {"production", "government"}
+        ):
+            errors.append(
+                "'wiz_environment' must be 'Production' or 'Government'"
+            )
 
     elif connector_type in {"wavefront", "signalfx"}:
         if not has_any(config, "token", "textSecret"):
             errors.append("configure 'token' or 'textSecret'")
 
     elif connector_type == "azure_blob":
+        require("containerName", "stagePath")
         if not has_any(
             config,
             "connectionString",
@@ -623,6 +733,34 @@ def validate_resource_config(
                 "configure 'connectionString' or another supported Azure "
                 "authentication credential"
             )
+        connection_string = config.get("connectionString")
+        if is_configured(connection_string):
+            if not isinstance(connection_string, str):
+                errors.append("'connectionString' must be a string")
+            else:
+                required_fragments = (
+                    "DefaultEndpointsProtocol=",
+                    "AccountName=",
+                    "EndpointSuffix=",
+                )
+                missing_fragments = [
+                    fragment
+                    for fragment in required_fragments
+                    if fragment not in connection_string
+                ]
+                if missing_fragments:
+                    errors.append(
+                        "'connectionString' must use Azure Storage connection-string "
+                        "format and include " + ", ".join(missing_fragments)
+                    )
+                if (
+                    "AccountKey=" not in connection_string
+                    and "SharedAccessSignature=" not in connection_string
+                ):
+                    errors.append(
+                        "'connectionString' must include AccountKey= or "
+                        "SharedAccessSignature="
+                    )
 
     elif connector_type == "azure_data_explorer":
         require(
@@ -674,26 +812,30 @@ def validate_resource_config(
         auth_field = auth_fields.get(auth_method)
         if auth_field:
             require(auth_field)
+        elif auth_method:
+            errors.append(
+                "unsupported Google Chronicle authenticationMethod "
+                f"'{auth_method}'"
+            )
+        if auth_method == "serviceAccount":
+            validate_json_object("serviceAccountCredentials")
 
     elif connector_type == "google_cloud_logging":
         require("logLocationType", "logNameExpression", "logLocationExpression")
         auth_method = str(config.get("googleAuthMethod", "auto")).strip()
         if auth_method == "manual":
             require("serviceAccountCredentials")
+            validate_json_object("serviceAccountCredentials")
         elif auth_method == "secret":
             require("serviceAccountCredentialsSecret")
 
     elif connector_type == "exabeam":
         require("collectorInstanceId")
         collector_id = _literal_value(config.get("collectorInstanceId"))
-        uuid_pattern = re.compile(
-            r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-"
-            r"[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
-        )
         if (
             collector_id
             and not PLACEHOLDER_PATTERN.search(collector_id)
-            and not uuid_pattern.fullmatch(collector_id)
+            and not UUID_PATTERN.fullmatch(collector_id)
         ):
             errors.append("'collectorInstanceId' must be a valid UUID")
 
@@ -703,6 +845,10 @@ def validate_resource_config(
 
     elif connector_type == "influxdb":
         require("url", "database")
+
+    elif connector_type == "cloudwatch":
+        require("logGroupName", "logStreamName", "region")
+        require_manual_aws_credentials()
 
     elif connector_type == "router":
         rules = config.get("rules")
@@ -725,17 +871,22 @@ def validate_resource_config(
                     errors.append(f"rules[{index}] is missing 'output'")
 
     elif connector_type == "sns":
-        require("topicArn", "messageGroupId")
+        require("topicArn", "messageGroupId", "region")
+        require_manual_aws_credentials()
         topic_arn = _literal_value(config.get("topicArn"))
         if (
             topic_arn
             and not PLACEHOLDER_PATTERN.search(topic_arn)
-            and not topic_arn.startswith("arn:")
+            and not re.fullmatch(
+                r"arn:[^:]+:sns:[^:]+:[0-9]{12}:.+",
+                topic_arn,
+            )
         ):
-            errors.append("'topicArn' must resolve to a valid AWS ARN")
+            errors.append("'topicArn' must resolve to a valid SNS topic ARN")
 
     elif connector_type == "sqs":
         require("queueName")
+        require_manual_aws_credentials()
         queue_name = _literal_value(config.get("queueName"))
         if (
             queue_name
@@ -765,7 +916,7 @@ def validate_resource_config(
                     "textSecret": ("textSecret",),
                     "credentialsSecret": ("credentialsSecret",),
                 }
-                for field in branch_fields.get(auth_type, ()): 
+                for field in branch_fields.get(auth_type, ()):
                     if not is_configured(loki_auth.get(field)):
                         errors.append(f"lokiAuth is missing '{field}'")
 
@@ -799,10 +950,23 @@ def validate_resource_config(
             require("textSecret")
 
     elif connector_type == "chronicle":
-        require("authenticationMethod")
+        require(
+            "logType",
+            "gcpProjectId",
+            "gcpInstance",
+            "authenticationMethod",
+        )
+        gcp_instance = _literal_value(config.get("gcpInstance"))
+        if (
+            gcp_instance
+            and not PLACEHOLDER_PATTERN.search(gcp_instance)
+            and not UUID_PATTERN.fullmatch(gcp_instance)
+        ):
+            errors.append("'gcpInstance' must be a valid UUID")
         auth_method = str(config.get("authenticationMethod", "")).strip()
         if auth_method == "serviceAccount":
             require("serviceAccountCredentials")
+            validate_json_object("serviceAccountCredentials")
         elif auth_method == "serviceAccountSecret":
             require("serviceAccountCredentialsSecret")
         elif auth_method:
@@ -812,10 +976,19 @@ def validate_resource_config(
             )
 
     elif connector_type == "databricks":
-        if not has_any(config, "clientSecret", "clientTextSecret"):
+        require(
+            "workspaceId",
+            "scope",
+            "clientId",
+            "catalog",
+            "schema",
+            "eventsVolumeName",
+            "clientTextSecret",
+        )
+        if is_configured(config.get("clientSecret")):
             errors.append(
-                "configure 'clientSecret' for this deployment (or "
-                "'clientTextSecret' where required by a newer server schema)"
+                "this Cribl deployment requires 'clientTextSecret'; remove "
+                "'clientSecret' and reference an existing Cribl text secret"
             )
 
     return errors
@@ -860,12 +1033,18 @@ def print_validation_report(
             placeholders = find_unresolved_placeholders(
                 cleaned_request_config(config)
             )
-            if placeholders and not allow_placeholders:
+            hold_reason = placeholder_hold_reason(
+                config,
+                placeholders,
+                allow_placeholders=allow_placeholders,
+            )
+            if hold_reason:
                 placeholder_count += 1
-                preview = ", ".join(placeholders[:5])
-                if len(placeholders) > 5:
-                    preview += f", ... (+{len(placeholders) - 5} more)"
-                print(f"  HOLD  {name}: unresolved placeholders at {preview}")
+                preview = placeholder_preview(placeholders)
+                print(
+                    f"  HOLD  {name}: {hold_reason}; unresolved placeholders "
+                    f"at {preview}"
+                )
                 continue
 
             ready_count += 1
@@ -1351,14 +1530,27 @@ async def create_resources(
         placeholders = find_unresolved_placeholders(
             cleaned_request_config(config)
         )
-        if placeholders and not allow_placeholders:
-            preview = ", ".join(placeholders[:5])
-            if len(placeholders) > 5:
-                preview += f", ... (+{len(placeholders) - 5} more)"
+        hold_reason = placeholder_hold_reason(
+            config,
+            placeholders,
+            allow_placeholders=allow_placeholders,
+        )
+        if hold_reason:
+            preview = placeholder_preview(placeholders)
             print(
-                "SKIP: Unresolved REPLACE_* values were found at "
-                f"{preview}. Replace them or use --allow-placeholders."
+                f"SKIP: {hold_reason}. Unresolved REPLACE_* values were "
+                f"found at {preview}."
             )
+            if required_resolved_reason(config):
+                print(
+                    "      Replace every listed value; --allow-placeholders "
+                    "does not override this entry."
+                )
+            else:
+                print(
+                    "      Replace the values or use --allow-placeholders for "
+                    "schema-only testing."
+                )
             continue
 
         try:
