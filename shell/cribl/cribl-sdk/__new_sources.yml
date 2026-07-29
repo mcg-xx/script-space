@@ -1,0 +1,826 @@
+# Corrected catalog generated from error.log
+# script_fixed.py skips entries containing REPLACE_* values by default.
+# Replace those values with real credentials/endpoints before creation.
+# cribl_skip marks connector types rejected because of deployment capabilities.
+# Cribl Control Plane SDK example resource catalog
+# One minimum-field template per SDK-supported Source and Destination type.
+# All Source examples are disabled by default. Replace REPLACE_* and example values before use.
+# Connector availability can depend on the Cribl version, product, license, and deployment mode.
+categories:
+  - cribl_resource_type: sources
+    example_source_kafka:
+      type: kafka
+      disabled: true
+      brokers:
+        - example.com:9092
+      topics:
+        - example-topic
+    example_source_msk:
+      type: msk
+      disabled: true
+      brokers:
+        - example.com:9092
+      topics:
+        - example-topic
+      awsAuthenticationMethod: auto
+      region: us-east-1
+    example_source_http:
+      type: http
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_splunk:
+      type: splunk
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_splunk_search:
+      type: splunk_search
+      disabled: true
+      searchHead: https://splunk.example.com:8089
+      search: '*'
+      cronSchedule: 0 * * * *
+      endpoint: https://example.com
+      outputMode: csv
+      authType: none
+    example_source_splunk_hec:
+      type: splunk_hec
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      splunkHecAPI: /services/collector
+    example_source_azure_blob:
+      type: azure_blob
+      disabled: true
+      queueName: example-queue
+    example_source_elastic:
+      type: elastic
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      elasticAPI: /_bulk
+    example_source_confluent_cloud:
+      type: confluent_cloud
+      disabled: true
+      brokers:
+        - example.com:9092
+      topics:
+        - example-topic
+    example_source_grafana:
+      type: grafana
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      prometheusAPI: /api/v1/write
+    example_source_loki:
+      type: loki
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      lokiAPI: /loki/api/v1/push
+    example_source_prometheus_rw:
+      type: prometheus_rw
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      prometheusAPI: /api/v1/write
+    example_source_prometheus:
+      type: prometheus
+      disabled: true
+      interval: 1.0
+      logLevel: error
+    example_source_edge_prometheus:
+      type: edge_prometheus
+      disabled: true
+      discoveryType: static
+      interval: 60
+      targets:
+        - host: localhost
+          protocol: http
+          port: 9090
+          path: /metrics
+    example_source_office365_mgmt:
+      type: office365_mgmt
+      disabled: true
+      planType: enterprise_gcc
+      tenantId: example-tenant
+      appId: example-id
+    example_source_office365_service:
+      type: office365_service
+      disabled: true
+      tenantId: example-tenant
+      appId: example-id
+  # Deprecated:
+  # example_source_office365_msg_trace:
+  #   type: office365_msg_trace
+  #   disabled: true
+  #   url: https://example.com
+  #   interval: 1
+    example_source_microsoft_graph:
+      type: microsoft_graph
+      disabled: true
+      url: https://example.com
+      interval: 1
+    example_source_eventhub:
+      type: eventhub
+      disabled: true
+      brokers:
+        - example.com:9092
+      topics:
+        - example-topic
+    example_source_eventhub_amqp:
+      type: eventhub_amqp
+      disabled: true
+      consumerGroup: REPLACE_ME
+      checkpointing:
+        blobStore:
+          containerName: example-name
+    example_source_exec:
+      type: exec
+      disabled: true
+      command: REPLACE_ME
+    example_source_firehose:
+      type: firehose
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_google_pubsub:
+      type: google_pubsub
+      disabled: true
+      topicName: example-topic
+      subscriptionName: example-subscription
+    example_source_cribl_tcp:
+      type: cribl_tcp
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_cribl_http:
+      type: cribl_http
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_cribl_lake_http:
+      type: cribl_lake_http
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_tcpjson:
+      type: tcpjson
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_system_metrics:
+      type: system_metrics
+      disabled: true
+    example_source_system_state:
+      type: system_state
+      disabled: true
+    example_source_kube_metrics:
+      type: kube_metrics
+      disabled: true
+    example_source_kube_logs:
+      type: kube_logs
+      disabled: true
+    example_source_kube_events:
+      type: kube_events
+      disabled: true
+    example_source_windows_metrics:
+      type: windows_metrics
+      disabled: true
+    example_source_crowdstrike:
+      type: crowdstrike
+      disabled: true
+      queueName: example-queue
+    example_source_datadog_agent:
+      type: datadog_agent
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_datagen:
+      type: datagen
+      disabled: true
+      samples:
+        - sample: REPLACE_ME
+          eventsPerSec: 1.0
+    example_source_http_raw:
+      type: http_raw
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_kinesis:
+      type: kinesis
+      disabled: true
+      streamName: example-name
+      region: us-east-1
+    example_source_metrics:
+      type: metrics
+      disabled: true
+      host: 0.0.0.0
+    example_source_s3:
+      type: s3
+      disabled: true
+      queueName: example-queue
+    example_source_s3_inventory:
+      type: s3_inventory
+      disabled: true
+      queueName: example-queue
+    example_source_snmp:
+      type: snmp
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_open_telemetry:
+      type: open_telemetry
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_model_driven_telemetry:
+      type: model_driven_telemetry
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_sqs:
+      type: sqs
+      disabled: true
+      queueName: example-queue
+      queueType: standard
+    example_source_syslog:
+      type: syslog
+      disabled: true
+      host: 0.0.0.0
+      udpPort: 9000
+    example_source_file:
+      type: file
+      disabled: true
+    example_source_tcp:
+      type: tcp
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_appscope:
+      type: appscope
+      disabled: true
+    example_source_wef:
+      type: wef
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      subscriptions:
+        - subscriptionName: example-subscription
+          contentFormat: Raw
+          heartbeatInterval: 1.0
+          batchTimeout: 1.0
+          targets:
+            - REPLACE_ME
+    example_source_win_event_logs:
+      type: win_event_logs
+      disabled: true
+      logNames:
+        - example-name
+    example_source_apple_unified_logs:
+      type: apple_unified_logs
+      disabled: true
+      predicate: REPLACE_ME
+    example_source_raw_udp:
+      type: raw_udp
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_journal_files:
+      type: journal_files
+      disabled: true
+      path: /tmp/cribl-example
+      journals:
+        - REPLACE_ME
+    example_source_wiz:
+      type: wiz
+      disabled: true
+      endpoint: https://example.com
+      authUrl: https://example.com
+      clientId: REPLACE_CLIENT_ID
+      contentConfig:
+        - contentType: REPLACE_ME
+          contentQuery: '*'
+          cronSchedule: 0 * * * *
+          earliest: REPLACE_ME
+          latest: REPLACE_ME
+    example_source_openai:
+      type: openai
+      disabled: true
+      sendToRoutes: true
+      pqEnabled: false
+      contentConfig:
+        - contentType: audit_logs
+          contentDescription: Get organization audit logs.
+          collectPath: /organization/audit_logs
+          requestParams:
+            - name: effective_at[gt]
+              value: '`${Math.round(Date.now()/1000 - 3600)}`'
+            - name: limit
+              value: '100'
+          paginationType: response_body
+          paginationAttribute:
+            - last_id
+          paginationLastPageExpr: has_more === false
+          cronSchedule: 0 * * * *
+          earliest: -1h
+          latest: now
+      # disabled: false
+      textSecret: REPLACE_SECRET
+    example_source_wiz_webhook:
+      type: wiz_webhook
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_netflow:
+      type: netflow
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+    example_source_security_lake:
+      type: security_lake
+      disabled: true
+      queueName: example-queue
+  # BUGGY:
+  # example_source_bedrock_s3:
+  #   type: bedrock_s3
+  #   disabled: true
+  #   queueName: example-queue
+    example_source_servicenow_table:
+      type: servicenow_table
+      disabled: true
+      instance: "'https://example.service-now.com'"
+      tableName: example_table
+      cronSchedule: 0 * * * *
+      earliest: REPLACE_ME
+      latest: REPLACE_ME
+    example_source_zscaler_hec:
+      type: zscaler_hec
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      hecAPI: /services/collector
+    example_source_cloudflare_hec:
+      type: cloudflare_hec
+      disabled: true
+      host: 0.0.0.0
+      port: 9000
+      hecAPI: /services/collector
+  # BUGGY:
+  # example_source_sysdig_hec:
+  #   type: sysdig_hec
+  #   disabled: true
+  #   host: 0.0.0.0
+  #   port: 9000
+  #   hecAPI: /services/collector
+  # BUGGY:
+  # example_source_upwind_hec:
+  #   type: upwind_hec
+  #   disabled: true
+  #   host: 0.0.0.0
+  #   port: 9000
+  #   hecAPI: /services/collector
+    example_source_openai_compliance_logs:
+      type: openai_compliance_logs
+      disabled: true
+      textSecret: REPLACE_SECRET
+      accountType: workspace
+      cronSchedule: 0 * * * *
+  # BUGGY:
+  # example_source_anthropic_compliance:
+  #   type: anthropic_compliance
+  #   disabled: true
+  #   textSecret: REPLACE_SECRET
+      workspaceId: REPLACE_OPENAI_WORKSPACE_ID
+      workspaceEventTypes:
+        - REPLACE_OPENAI_COMPLIANCE_EVENT_TYPE
+    example_source_okta:
+      type: okta
+      disabled: true
+      oktaDomain: https://example.okta.com
+      textSecret: REPLACE_SECRET
+  - cribl_resource_type: destinations
+    example_destination_webhook:
+      type: webhook
+      url: https://example.com
+    example_destination_sentinel:
+      type: sentinel
+      loginUrl: https://login.microsoftonline.com
+      secret: REPLACE_SECRET
+      client_id: "'REPLACE_AZURE_CLIENT_ID'"
+      endpointURLConfiguration: url
+      url: REPLACE_SENTINEL_INGESTION_URL
+    example_destination_devnull:
+      type: devnull
+    example_destination_syslog:
+      type: syslog
+    example_destination_splunk:
+      type: splunk
+      host: example.com
+      port: 9000
+    example_destination_splunk_lb:
+      type: splunk_lb
+      hosts:
+        - host: example.com
+          port: 9000
+    example_destination_splunk_hec:
+      type: splunk_hec
+      url: https://splunk.example.com:8088/services/collector/event
+      authType: manual
+      token: REPLACE_SPLUNK_HEC_TOKEN
+    example_destination_wiz_hec:
+      type: wiz_hec
+      wiz_connector_id: example-id
+      wiz_environment: REPLACE_WIZ_ENVIRONMENT
+      data_center: us1
+      wiz_sourcetype: cribl:example
+      authType: manual
+      token: REPLACE_WIZ_HEC_TOKEN
+    example_destination_tcpjson:
+      type: tcpjson
+    example_destination_wavefront:
+      type: wavefront
+      domain: REPLACE_WAVEFRONT_DOMAIN
+      authType: manual
+      token: REPLACE_WAVEFRONT_TOKEN
+    example_destination_signalfx:
+      type: signalfx
+      realm: REPLACE_SIGNALFX_REALM
+      authType: manual
+      token: REPLACE_SIGNALFX_TOKEN
+    example_destination_filesystem:
+      type: filesystem
+      destPath: /tmp/cribl-example
+    example_destination_s3:
+      type: s3
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+    example_destination_azure_blob:
+      type: azure_blob
+      containerName: example-name
+      stagePath: /tmp/cribl-example
+      connectionString: REPLACE_AZURE_STORAGE_CONNECTION_STRING
+    example_destination_azure_data_explorer:
+      type: azure_data_explorer
+      clusterUrl: https://example.com
+      database: example_database
+      table: example_table
+      oauthEndpoint: https://login.microsoftonline.com
+      tenantId: example-tenant
+      clientId: REPLACE_CLIENT_ID
+      scope: REPLACE_ME
+      oauthType: clientSecret
+      compress: none
+      clientSecret: REPLACE_AZURE_CLIENT_SECRET
+    example_destination_azure_logs:
+      type: azure_logs
+      logType: REPLACE_ME
+      authType: manual
+      workspaceId: REPLACE_AZURE_LOG_ANALYTICS_WORKSPACE_ID
+      workspaceKey: REPLACE_AZURE_LOG_ANALYTICS_WORKSPACE_KEY
+    example_destination_kinesis:
+      type: kinesis
+      streamName: example-name
+      region: us-east-1
+    example_destination_honeycomb:
+      type: honeycomb
+      dataset: example-dataset
+      authType: manual
+      team: REPLACE_HONEYCOMB_API_KEY
+    example_destination_azure_eventhub:
+      type: azure_eventhub
+      brokers:
+        - example.com:9092
+      topic: example-topic
+  # BUGGY:
+  # example_destination_google_bigquery:
+  #   type: google_bigquery
+  #   projectId: example-project
+  #   datasetId: example-dataset
+  #   tableId: example_table
+  #   googleAuthMethod: auto
+    example_destination_google_chronicle:
+      type: google_chronicle
+      logFormatType: unstructured
+      logType: REPLACE_GOOGLE_CHRONICLE_LOG_TYPE
+      authenticationMethod: serviceAccount
+      serviceAccountCredentials: REPLACE_GCP_SERVICE_ACCOUNT_JSON
+    example_destination_google_cloud_storage:
+      type: google_cloud_storage
+      bucket: example-bucket
+      region: us-east-1
+      endpoint: https://example.com
+      stagePath: /tmp/cribl-example
+    example_destination_google_cloud_logging:
+      type: google_cloud_logging
+      logLocationType: project
+      logNameExpression: "'example-name'"
+      logLocationExpression: "'REPLACE_GCP_PROJECT_ID'"
+      googleAuthMethod: manual
+      serviceAccountCredentials: REPLACE_GCP_SERVICE_ACCOUNT_JSON
+    example_destination_google_cloud_observability:
+      type: google_cloud_observability
+      googleAuthMethod: auto
+    example_destination_google_pubsub:
+      type: google_pubsub
+      topicName: example-topic
+    example_destination_exabeam:
+      type: exabeam
+      bucket: example-bucket
+      region: us-east-1
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+      collectorInstanceId: REPLACE_EXABEAM_COLLECTOR_UUID
+      awsApiKey: REPLACE_EXABEAM_HMAC_ACCESS_KEY
+      awsSecretKey: REPLACE_EXABEAM_HMAC_SECRET
+    example_destination_kafka:
+      type: kafka
+      brokers:
+        - example.com:9092
+      topic: example-topic
+    example_destination_confluent_cloud:
+      type: confluent_cloud
+      brokers:
+        - example.com:9092
+      topic: example-topic
+    example_destination_msk:
+      type: msk
+      brokers:
+        - example.com:9092
+      topic: example-topic
+      awsAuthenticationMethod: auto
+      region: us-east-1
+    example_destination_elastic:
+      type: elastic
+      index: example-index
+      url: http://elastic.example.com:9200/_bulk
+    example_destination_elastic_cloud:
+      type: elastic_cloud
+    # url = Cloud ID
+      url: 
+        my-production-deployment:dXMtZWFzdDQuZ2NwLmVsYXN0aWMtY2xvdWQuY29tJGVzLWRlYWRiZWVmMTIzNDU2Nzg5MCRrYi1kZWFkYmVlZjEyMzQ1Njc4OTA=
+      index: example-index
+      auth:
+        disabled: false
+        username: elastic
+        password: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    example_destination_newrelic:
+      type: newrelic
+      authType: manual
+      apiKey: REPLACE_NEW_RELIC_API_KEY
+    example_destination_newrelic_events:
+      type: newrelic_events
+      accountId: example-account
+      eventType: REPLACE_ME
+      authType: manual
+      apiKey: REPLACE_NEW_RELIC_API_KEY
+    example_destination_influxdb:
+      type: influxdb
+      url: https://example.com
+      database: REPLACE_INFLUXDB_DATABASE
+    example_destination_cloudwatch:
+      type: cloudwatch
+      logGroupName: example-name
+      logStreamName: example-name
+      region: us-east-1
+      awsAuthenticationMethod: manual
+      awsApiKey: REPLACE_AWS_ACCESS_KEY_ID
+      awsSecretKey: REPLACE_AWS_SECRET_ACCESS_KEY
+    example_destination_minio:
+      type: minio
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+    example_destination_statsd:
+      type: statsd
+      protocol: udp
+      host: example.com
+      port: 9000
+    example_destination_statsd_ext:
+      type: statsd_ext
+      protocol: udp
+      host: example.com
+      port: 9000
+    example_destination_graphite:
+      type: graphite
+      protocol: udp
+      host: example.com
+      port: 9000
+    example_destination_router:
+      type: router
+      rules:
+        - filter: 'true'
+          output: REPLACE_ME
+    example_destination_sns:
+      type: sns
+      topicArn: "'REPLACE_SNS_TOPIC_ARN'"
+      messageGroupId: "'example-group'"
+      region: us-east-1
+      awsAuthenticationMethod: manual
+      awsApiKey: REPLACE_AWS_ACCESS_KEY_ID
+      awsSecretKey: REPLACE_AWS_SECRET_ACCESS_KEY
+    example_destination_sqs:
+      type: sqs
+      queueName: example-queue
+      queueType: standard
+      region: us-east-1
+      awsAuthenticationMethod: manual
+      awsApiKey: REPLACE_AWS_ACCESS_KEY_ID
+      awsSecretKey: REPLACE_AWS_SECRET_ACCESS_KEY
+    example_destination_snmp:
+      type: snmp
+      hosts:
+        - host: example.com
+          port: 9000
+    example_destination_sumo_logic:
+      type: sumo_logic
+      url: https://example.com
+    example_destination_datadog:
+      type: datadog
+      authType: manual
+      apiKey: REPLACE_DATADOG_API_KEY
+    example_destination_grafana_cloud:
+      type: grafana_cloud
+      lokiUrl: https://example.com
+      lokiAuth:
+        authType: token
+        token: REPLACE_GRAFANA_CLOUD_TOKEN
+    example_destination_loki:
+      type: loki
+      url: https://example.com
+  # BUGGY:
+  # example_destination_amazon_managed_prometheus:
+  #   type: amazon_managed_prometheus
+  #   url: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-example/api/v1/remote_write
+  #   awsAuthenticationMethod: auto
+  #   region: us-east-1
+    example_destination_prometheus:
+      type: prometheus
+      url: https://example.com
+    example_destination_ring:
+      type: ring
+      cribl_skip: true
+      cribl_skip_reason: The destination/ring feature is disabled in this Cribl deployment.
+    example_destination_open_telemetry:
+      type: open_telemetry
+      endpoint: https://example.com
+    example_destination_service_now:
+      type: service_now
+      endpoint: https://example.com
+      tokenSecret: REPLACE_TOKEN
+      otlpVersion: 1.3.1
+      protocol: grpc
+    example_destination_dataset:
+      type: dataset
+      authType: manual
+      apiKey: REPLACE_DATASET_API_KEY
+    example_destination_cribl_tcp:
+      type: cribl_tcp
+      cribl_skip: true
+      cribl_skip_reason: This destination type is not allowed in this Cribl deployment.
+    example_destination_cribl_http:
+      type: cribl_http
+      cribl_skip: true
+      cribl_skip_reason: This destination type is not allowed in this Cribl deployment.
+    example_destination_cribl_search_engine:
+      type: cribl_search_engine
+      url: REPLACE_CRIBL_SEARCH_WORKER_URL
+    example_destination_humio_hec:
+      type: humio_hec
+      url: https://example.com
+      format: JSON
+    example_destination_crowdstrike_next_gen_siem:
+      type: crowdstrike_next_gen_siem
+      url: https://example.com
+      format: JSON
+    example_destination_dl_s3:
+      type: dl_s3
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+    example_destination_security_lake:
+      type: security_lake
+      assumeRoleArn: arn:aws:iam::123456789012:role/cribl-example-role
+      bucket: example-bucket
+      region: us-east-1
+      stagePath: /tmp/cribl-example
+      accountId: '123456789012'
+      customSource: cribl-example
+    example_destination_cribl_lake:
+      type: cribl_lake
+      destPath: REPLACE_CRIBL_LAKE_DATASET
+    example_destination_disk_spool:
+      type: disk_spool
+      cribl_skip: true
+      cribl_skip_reason: This destination type is not allowed in this Cribl deployment.
+    example_destination_click_house:
+      type: click_house
+      url: https://example.com
+      database: example_database
+      tableName: example_table
+  # BUGGY:
+  # example_destination_customer_metrics_storage:
+  #   type: customer_metrics_storage
+  #   url: https://example.com
+  #   database: example_database
+  #   tableName: example_table
+    example_destination_local_search_storage:
+      type: local_search_storage
+      url: https://example.com
+      database: example_database
+      tableName: example_table
+      cribl_skip: true
+      cribl_skip_reason: The feature-riptide capability is disabled in this Cribl deployment.
+    example_destination_xsiam:
+      type: xsiam
+    example_destination_netflow:
+      type: netflow
+      hosts:
+        - host: example.com
+          port: 9000
+    example_destination_dynatrace_http:
+      type: dynatrace_http
+      format: json_array
+      endpoint: cloud
+      telemetryType: logs
+      environmentId: REPLACE_DYNATRACE_ENVIRONMENT_ID
+      authType: token
+      token: REPLACE_DYNATRACE_API_TOKEN
+    example_destination_dynatrace_otlp:
+      type: dynatrace_otlp
+      protocol: http
+      endpoint: https://example.com
+      otlpVersion: 1.3.1
+      endpointType: saas
+      tokenSecret: REPLACE_TOKEN
+    example_destination_sentinel_one_ai_siem:
+      type: sentinel_one_ai_siem
+      region: US
+      endpoint: /services/collector/event
+      authType: manual
+      token: REPLACE_SENTINELONE_WRITE_TOKEN
+    example_destination_chronicle:
+      type: chronicle
+      region: us-east-1
+      logType: REPLACE_ME
+      gcpProjectId: example-project
+      gcpInstance: REPLACE_ME
+      authenticationMethod: serviceAccount
+      serviceAccountCredentials: REPLACE_GCP_SERVICE_ACCOUNT_JSON
+    example_destination_databricks:
+      type: databricks
+      workspaceId: example-id
+      scope: REPLACE_ME
+      clientId: REPLACE_CLIENT_ID
+      catalog: REPLACE_ME
+      schema: REPLACE_ME
+      eventsVolumeName: example-name
+      clientSecret: REPLACE_DATABRICKS_CLIENT_SECRET
+    example_destination_microsoft_fabric:
+      type: microsoft_fabric
+      topic: example-topic
+      bootstrap_server: example.com
+    example_destination_cloudflare_r2:
+      type: cloudflare_r2
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+    example_destination_nutanix_objects:
+      type: nutanix_objects
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+    example_destination_storj_s3:
+      type: storj_s3
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+    example_destination_alphasoc_s3:
+      type: alphasoc_s3
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+    example_destination_dell_s3:
+      type: dell_s3
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+    example_destination_cloudian_s3:
+      type: cloudian_s3
+      endpoint: https://example.com
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+    example_destination_scality_s3:
+      type: scality_s3
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+    example_destination_alibaba_cloud_s3:
+      type: alibaba_cloud_s3
+      bucket: example-bucket
+      stagePath: /tmp/cribl-example
+      endpoint: https://example.com
+  # BUGGY:
+  # example_destination_ibm_cloud_s3:
+  #   type: ibm_cloud_s3
+  #   endpoint: https://example.com
+  #   bucket: example-bucket
+  #   stagePath: /tmp/cribl-example
