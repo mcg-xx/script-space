@@ -1,6 +1,7 @@
-# Corrected catalog generated from error.log
-# script_fixed.py skips entries containing REPLACE_* values by default.
-# Replace those values with real credentials/endpoints before creation.
+# Corrected catalog generated from the latest Cribl API errors
+# script_fixed_v2.py skips entries containing REPLACE_* values by default.
+# --allow-placeholders does not override entries marked cribl_require_resolved.
+# Replace those entries with real credentials, IDs, URLs, and existing resources before creation.
 # cribl_skip marks connector types rejected because of deployment capabilities.
 # Cribl Control Plane SDK example resource catalog
 # One minimum-field template per SDK-supported Source and Destination type.
@@ -405,11 +406,14 @@ categories:
       url: https://example.com
     example_destination_sentinel:
       type: sentinel
+      cribl_require_resolved_reason: A real Sentinel ingestion URL and Azure application credentials
+        are required during destination creation.
+      cribl_require_resolved: true
       loginUrl: https://login.microsoftonline.com
       secret: REPLACE_SECRET
       client_id: "'REPLACE_AZURE_CLIENT_ID'"
       endpointURLConfiguration: url
-      url: REPLACE_SENTINEL_INGESTION_URL
+      url: https://REPLACE_SENTINEL_INGESTION_HOST/REPLACE_SENTINEL_INGESTION_PATH
     example_destination_devnull:
       type: devnull
     example_destination_syslog:
@@ -430,8 +434,11 @@ categories:
       token: REPLACE_SPLUNK_HEC_TOKEN
     example_destination_wiz_hec:
       type: wiz_hec
-      wiz_connector_id: example-id
-      wiz_environment: REPLACE_WIZ_ENVIRONMENT
+      cribl_require_resolved_reason: Wiz validates the connector ID, environment, data center, and 
+        HEC token during destination creation.
+      cribl_require_resolved: true
+      wiz_connector_id: REPLACE_WIZ_CONNECTOR_ID
+      wiz_environment: Production
       data_center: us1
       wiz_sourcetype: cribl:example
       authType: manual
@@ -457,9 +464,14 @@ categories:
       stagePath: /tmp/cribl-example
     example_destination_azure_blob:
       type: azure_blob
-      containerName: example-name
+      cribl_require_resolved_reason: Azure Storage parses and validates the connection string and 
+        target container during destination creation.
+      cribl_require_resolved: true
+      containerName: REPLACE_AZURE_CONTAINER_NAME
       stagePath: /tmp/cribl-example
-      connectionString: REPLACE_AZURE_STORAGE_CONNECTION_STRING
+      authType: manual
+      connectionString: 
+        DefaultEndpointsProtocol=https;AccountName=REPLACE_AZURE_STORAGE_ACCOUNT;AccountKey=REPLACE_AZURE_STORAGE_ACCOUNT_KEY;EndpointSuffix=core.windows.net
     example_destination_azure_data_explorer:
       type: azure_data_explorer
       clusterUrl: https://example.com
@@ -501,10 +513,24 @@ categories:
   #   googleAuthMethod: auto
     example_destination_google_chronicle:
       type: google_chronicle
+      cribl_require_resolved_reason: Google Chronicle parses the service-account JSON and requires 
+        real project credentials and a real log type.
+      cribl_require_resolved: true
       logFormatType: unstructured
       logType: REPLACE_GOOGLE_CHRONICLE_LOG_TYPE
       authenticationMethod: serviceAccount
-      serviceAccountCredentials: REPLACE_GCP_SERVICE_ACCOUNT_JSON
+      serviceAccountCredentials: |-
+        {
+          "type": "service_account",
+          "project_id": "REPLACE_GCP_PROJECT_ID",
+          "private_key_id": "REPLACE_GCP_PRIVATE_KEY_ID",
+          "private_key": "-----BEGIN PRIVATE KEY-----\nREPLACE_GCP_PRIVATE_KEY\n-----END PRIVATE KEY-----\n",
+          "client_email": "REPLACE_GCP_CLIENT_EMAIL",
+          "client_id": "REPLACE_GCP_CLIENT_ID",
+          "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+          "token_uri": "https://oauth2.googleapis.com/token",
+          "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs"
+        }
     example_destination_google_cloud_storage:
       type: google_cloud_storage
       bucket: example-bucket
@@ -513,11 +539,25 @@ categories:
       stagePath: /tmp/cribl-example
     example_destination_google_cloud_logging:
       type: google_cloud_logging
+      cribl_require_resolved_reason: Google Cloud Logging parses the service-account JSON and 
+        requires a real project and service account.
+      cribl_require_resolved: true
       logLocationType: project
       logNameExpression: "'example-name'"
       logLocationExpression: "'REPLACE_GCP_PROJECT_ID'"
       googleAuthMethod: manual
-      serviceAccountCredentials: REPLACE_GCP_SERVICE_ACCOUNT_JSON
+      serviceAccountCredentials: |-
+        {
+          "type": "service_account",
+          "project_id": "REPLACE_GCP_PROJECT_ID",
+          "private_key_id": "REPLACE_GCP_PRIVATE_KEY_ID",
+          "private_key": "-----BEGIN PRIVATE KEY-----\nREPLACE_GCP_PRIVATE_KEY\n-----END PRIVATE KEY-----\n",
+          "client_email": "REPLACE_GCP_CLIENT_EMAIL",
+          "client_id": "REPLACE_GCP_CLIENT_ID",
+          "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+          "token_uri": "https://oauth2.googleapis.com/token",
+          "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs"
+        }
     example_destination_google_cloud_observability:
       type: google_cloud_observability
       googleAuthMethod: auto
@@ -526,10 +566,13 @@ categories:
       topicName: example-topic
     example_destination_exabeam:
       type: exabeam
-      bucket: example-bucket
+      cribl_require_resolved_reason: Exabeam requires a real collector UUID, endpoint, bucket, and 
+        HMAC credentials during destination creation.
+      cribl_require_resolved: true
+      bucket: REPLACE_EXABEAM_BUCKET
       region: us-east-1
       stagePath: /tmp/cribl-example
-      endpoint: https://example.com
+      endpoint: https://REPLACE_EXABEAM_ENDPOINT_HOST
       collectorInstanceId: REPLACE_EXABEAM_COLLECTOR_UUID
       awsApiKey: REPLACE_EXABEAM_HMAC_ACCESS_KEY
       awsSecretKey: REPLACE_EXABEAM_HMAC_SECRET
@@ -580,6 +623,9 @@ categories:
       database: REPLACE_INFLUXDB_DATABASE
     example_destination_cloudwatch:
       type: cloudwatch
+      cribl_require_resolved_reason: CloudWatch validates the supplied AWS credentials and target 
+        log resources during destination creation.
+      cribl_require_resolved: true
       logGroupName: example-name
       logStreamName: example-name
       region: us-east-1
@@ -613,7 +659,10 @@ categories:
           output: REPLACE_ME
     example_destination_sns:
       type: sns
-      topicArn: "'REPLACE_SNS_TOPIC_ARN'"
+      cribl_require_resolved_reason: SNS validates the topic ARN, AWS credentials, region, and 
+        access during destination creation.
+      cribl_require_resolved: true
+      topicArn: "'arn:aws:sns:us-east-1:123456789012:REPLACE_SNS_TOPIC_NAME'"
       messageGroupId: "'example-group'"
       region: us-east-1
       awsAuthenticationMethod: manual
@@ -621,7 +670,10 @@ categories:
       awsSecretKey: REPLACE_AWS_SECRET_ACCESS_KEY
     example_destination_sqs:
       type: sqs
-      queueName: example-queue
+      cribl_require_resolved_reason: SQS validates the queue, AWS credentials, region, and access 
+        during destination creation.
+      cribl_require_resolved: true
+      queueName: REPLACE_SQS_QUEUE_NAME
       queueType: standard
       region: us-east-1
       awsAuthenticationMethod: manual
@@ -684,7 +736,10 @@ categories:
       cribl_skip_reason: This destination type is not allowed in this Cribl deployment.
     example_destination_cribl_search_engine:
       type: cribl_search_engine
-      url: REPLACE_CRIBL_SEARCH_WORKER_URL
+      cribl_require_resolved_reason: A real Cribl Search HTTP source endpoint is required during 
+        destination creation.
+      cribl_require_resolved: true
+      url: https://REPLACE_CRIBL_SEARCH_HTTP_SOURCE_HOST:REPLACE_CRIBL_SEARCH_HTTP_SOURCE_PORT
     example_destination_humio_hec:
       type: humio_hec
       url: https://example.com
@@ -707,6 +762,9 @@ categories:
       customSource: cribl-example
     example_destination_cribl_lake:
       type: cribl_lake
+      cribl_require_resolved_reason: destPath must name an existing, permitted Cribl Lake dataset in
+        this deployment.
+      cribl_require_resolved: true
       destPath: REPLACE_CRIBL_LAKE_DATASET
     example_destination_disk_spool:
       type: disk_spool
@@ -760,21 +818,38 @@ categories:
       token: REPLACE_SENTINELONE_WRITE_TOKEN
     example_destination_chronicle:
       type: chronicle
+      cribl_require_resolved_reason: Google SecOps requires a real customer UUID, project, log type,
+        and service-account credentials.
+      cribl_require_resolved: true
       region: us-east-1
-      logType: REPLACE_ME
-      gcpProjectId: example-project
-      gcpInstance: REPLACE_ME
+      logType: REPLACE_GOOGLE_SECOPS_LOG_TYPE
+      gcpProjectId: REPLACE_GCP_PROJECT_ID
+      gcpInstance: REPLACE_GCP_INSTANCE_UUID
       authenticationMethod: serviceAccount
-      serviceAccountCredentials: REPLACE_GCP_SERVICE_ACCOUNT_JSON
+      serviceAccountCredentials: |-
+        {
+          "type": "service_account",
+          "project_id": "REPLACE_GCP_PROJECT_ID",
+          "private_key_id": "REPLACE_GCP_PRIVATE_KEY_ID",
+          "private_key": "-----BEGIN PRIVATE KEY-----\nREPLACE_GCP_PRIVATE_KEY\n-----END PRIVATE KEY-----\n",
+          "client_email": "REPLACE_GCP_CLIENT_EMAIL",
+          "client_id": "REPLACE_GCP_CLIENT_ID",
+          "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+          "token_uri": "https://oauth2.googleapis.com/token",
+          "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs"
+        }
     example_destination_databricks:
       type: databricks
-      workspaceId: example-id
-      scope: REPLACE_ME
-      clientId: REPLACE_CLIENT_ID
-      catalog: REPLACE_ME
-      schema: REPLACE_ME
-      eventsVolumeName: example-name
-      clientSecret: REPLACE_DATABRICKS_CLIENT_SECRET
+      cribl_require_resolved_reason: This Cribl deployment requires clientTextSecret to reference an
+        existing Cribl text secret and validates the Databricks workspace fields.
+      cribl_require_resolved: true
+      workspaceId: REPLACE_DATABRICKS_WORKSPACE_ID
+      scope: REPLACE_DATABRICKS_SCOPE
+      clientId: REPLACE_DATABRICKS_CLIENT_ID
+      catalog: REPLACE_DATABRICKS_CATALOG
+      schema: REPLACE_DATABRICKS_SCHEMA
+      eventsVolumeName: REPLACE_DATABRICKS_EVENTS_VOLUME
+      clientTextSecret: REPLACE_DATABRICKS_CLIENT_TEXT_SECRET_ID
     example_destination_microsoft_fabric:
       type: microsoft_fabric
       topic: example-topic
