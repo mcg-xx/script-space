@@ -4,9 +4,6 @@
 # Connector availability can depend on the Cribl version, product, license, and deployment mode.
 categories:
 - cribl_resource_type: sources
-  example_source_collection:
-    type: collection
-    disabled: true
   example_source_kafka:
     type: kafka
     disabled: true
@@ -306,10 +303,12 @@ categories:
   example_source_openai:
     type: openai
     disabled: true
+    sendToRoutes: true
+    pqEnabled: false
     contentConfig:
-    - contentType: Audit Logs
+    - contentType: TEST
       contentDescription: Get organization audit logs.
-      collectPath: /v1/organization/audit_logs
+      collectPath: TEST
       requestParams:
       - name: effective_at[gt]
         value: '`${Math.round(Date.now()/1000 - 3600)}`'
@@ -322,7 +321,7 @@ categories:
       cronSchedule: 0 * * * *
       earliest: -1h
       latest: now
-      disabled: false
+      # disabled: false
     textSecret: REPLACE_SECRET
   example_source_wiz_webhook:
     type: wiz_webhook
@@ -525,8 +524,13 @@ categories:
     index: example-index
   example_destination_elastic_cloud:
     type: elastic_cloud
-    url: https://example.com
+    # url = Cloud ID
+    url: my-production-deployment:dXMtZWFzdDQuZ2NwLmVsYXN0aWMtY2xvdWQuY29tJGVzLWRlYWRiZWVmMTIzNDU2Nzg5MCRrYi1kZWFkYmVlZjEyMzQ1Njc4OTA=
     index: example-index
+    auth:
+      disabled: false
+      username: elastic
+      password: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   example_destination_newrelic:
     type: newrelic
   example_destination_newrelic_events:
