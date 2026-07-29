@@ -1,4 +1,5 @@
 # Used dataset: https://swimlane-pyattck.s3.us-west-2.amazonaws.com/generated_attck_data.json
+# TODO: Remove/Ignore parsing from \n, etc.
 import sys
 import os
 import json
@@ -34,20 +35,75 @@ def stream_keys_with_ijson(file_path):
                 level = prefix.count('.') + 1
                 yield value, level
 
+            elif event == "string":
+                s = value.strip()
 
-def traverse_json(obj, level=1):
-    """
-    Recursive generator fallback (standard json).
-    Yields (key, level)
-    """
+                if s.startswith("{") or s.startswith("["):
+                    try:
+                        parsed = json.loads(s)
+                        level = prefix.count('.') + 1
+                        yield from traverse_json(parsed, level)
+                    except (json.JSONDecodeError, TypeError):
+                        pass
+
+def traverse_json(obj, level=1, path=None, current_kind="JSON"):
+    if path is None:
+        path = [("root", None)]
+
     if isinstance(obj, dict):
         for key, value in obj.items():
-            yield key, level
-            yield from traverse_json(value, level + 1)
+
+            key_path = path + [(key, current_kind)]
+
+            yield key, level, key_path
+
+            yield from traverse_json(
+                value,
+                level + 1,
+                key_path,
+                "JSON"
+            )
 
     elif isinstance(obj, list):
         for item in obj:
-            yield from traverse_json(item, level)
+            yield from traverse_json(
+                item,
+                level,
+                path,
+                "Array"
+            )
+
+    elif isinstance(obj, str):
+        s = obj.strip()
+
+        if s.startswith("{") or s.startswith("["):
+            try:
+                parsed = json.loads(s)
+
+                if isinstance(parsed, (dict, list)):
+                    yield from traverse_json(
+                        parsed,
+                        level,
+                        path,
+                        "Stringified JSON"
+                    )
+
+            except json.JSONDecodeError:
+                pass
+
+
+def format_path(path):
+    parts = []
+
+    for i, (name, kind) in enumerate(path):
+        if i == 0:
+            parts.append(name)
+        elif kind:
+            parts.append(f"{name} ({kind})")
+        else:
+            parts.append(name)
+
+    return " => ".join(parts)
 
 
 def load_and_process_standard(file_path):
@@ -96,10 +152,10 @@ def load_and_process_standard(file_path):
     all_keys = list(traverse_json(data))
     total_keys = len(all_keys)
 
-    for idx, (key, level) in enumerate(all_keys, 1):
+    for idx, (key, level, path) in enumerate(all_keys, 1):
         percent = int((idx / total_keys) * 100)
         print(f"\rProcessing: {percent}%", end="", flush=True)
-        yield key, level
+        yield key, level, path
 
 
 def main():
@@ -121,27 +177,39 @@ def main():
 
     # Counters
     key_counter = defaultdict(int)  # (level, key) -> count
-    summary = defaultdict(lambda: defaultdict(int))  # key -> level -> count
+    summary = defaultdict(lambda: defaultdict(lambda: {
+        "count": 0,
+        "paths": defaultdict(int)
+    }))
 
     with open(output_file, "w", encoding="utf-8") as out:
-        for key, level in generator:
+        for key, level, path in generator:
+
             key_counter[(level, key)] += 1
-            summary[key][level] += 1
+
+            summary[key][level]["count"] += 1
+            summary[key][level]["paths"][format_path(path)] += 1
 
             count = key_counter[(level, key)]
             out.write(f"Level {level}: {key}-{count}\n")
 
-        # 🔥 Summary Section
+        # Summary Section
         out.write("\n" + "=" * 60 + "\n")
         out.write("SUMMARY REPORT\n")
         out.write("=" * 60 + "\n\n")
 
-        for key in sorted(summary.keys()):
-            total = sum(summary[key].values())
+        for key in sorted(summary):
+
+            total = sum(v["count"] for v in summary[key].values())
             out.write(f"{key} → Total: {total}\n")
 
-            for level in sorted(summary[key].keys()):
-                out.write(f"    Level {level}: {summary[key][level]}\n")
+            for level in sorted(summary[key]):
+                info = summary[key][level]
+
+                for path, count in sorted(info["paths"].items()):
+                    out.write(
+                        f"    Level {level}: {count} ({path})\n"
+                    )
 
             out.write("\n")
 
