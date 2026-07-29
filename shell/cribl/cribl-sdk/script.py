@@ -63,12 +63,12 @@ def parse_arguments() -> argparse.Namespace:
         "--resources-file",
         dest="resources_file",
         required=False,
-        default=Path.cwd() / "sources.yml",
+        default=Path.cwd() / "sources.yaml",
         type=Path,
         metavar="FILE",
         help=(
             "Path to the YAML file containing Cribl resource definitions. "
-            "Defaults to ./sources.yml."
+            "Defaults to ./sources.yaml."
         ),
     )
 
@@ -81,14 +81,14 @@ def parse_arguments() -> argparse.Namespace:
         metavar="FILE",
         help=(
             "Delete matching resources from the specified YAML file instead "
-            "of creating them. Example: --delete ./sources.yml"
+            "of creating them. Example: --delete ./sources.yaml"
         ),
     )
 
     parsed_args = parser.parse_args()
 
     if parsed_args.delete == "__MISSING__":
-        parser.error("-d/--delete requires a file path, e.g. --delete ./sources.yml")
+        parser.error("-d/--delete requires a file path, e.g. --delete ./sources.yaml")
 
     if parsed_args.delete is not None:
         parsed_args.resources_file = Path(parsed_args.delete)
@@ -761,6 +761,8 @@ async def create_resources(
         request = build_resource(resource_type, name, config)
 
         try:
+            # CHECK: Checks payload
+            print(json.dumps(request, indent=2, default=str))
             await invoke_sdk_method(create_callable, request=request)
         except Exception as exc:
             error_logged = log_non_200_response(
