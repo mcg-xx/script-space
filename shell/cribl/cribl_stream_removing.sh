@@ -134,19 +134,6 @@ else
     BACKUP_DIR="BACKUP SKIPPED !!!"
 fi
 
-# BACKUP_DIR="/root/cribl-backup-$(date +%Y%m%d-%H%M%S)"
-
-# echo
-# echo "Backing up installation..."
-
-# install -d "$BACKUP_DIR"
-
-# cp -a "$CRIBL_HOME" "$BACKUP_DIR/" || \
-#     echo "WARNING: Backup failed."
-
-# echo "Backup stored at:"
-# echo "    $BACKUP_DIR"
-
 ########################################
 # Delete user/group
 ########################################
