@@ -5,5 +5,8 @@
 * Based on the following guideline provided by Cribl [Cribl - Edge - Installation](https://docs.cribl.io/edge/deploy-linux/)
 
 ## cribl_stream_removing.sh
-* Stops + Uninstalls Cribl Stream from the system (Temp directory + User + Group + Systemd autostart + Kill process on port)
-* Creates a backup in '$HOME/cribl-backup-$(date +%Y%m%d-%H%M%S)'
+* Stops and disables the service
+* Removes the systemd unit
+* Deletes the cribl user/group
+* Removes installation and temporary files
+* OPTIONAL: Creates a backup in '/root/cribl-backup-$(date +%Y%m%d-%H%M%S)'
