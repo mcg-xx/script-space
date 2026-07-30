@@ -1,0 +1,919 @@
+# Synthetic schema-validation catalog derived from sources_fixed_v2.yml.
+# All entries contain non-placeholder data and are intended to pass
+# script_fixed_v2.py --validate-only. Credentials, endpoints, IDs, and
+# resource names are artificial and are not expected to authenticate.
+# Live creation still requires real external services, existing Cribl
+# secrets/datasets, and deployment features that are enabled.
+categories:
+- cribl_resource_type: sources
+  example_source_kafka:
+    type: kafka
+    disabled: true
+    brokers:
+    - example.com:9092
+    topics:
+    - example-topic
+  example_source_msk:
+    type: msk
+    disabled: true
+    brokers:
+    - example.com:9092
+    topics:
+    - example-topic
+    awsAuthenticationMethod: auto
+    region: us-east-1
+  example_source_http:
+    type: http
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_splunk:
+    type: splunk
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_splunk_search:
+    type: splunk_search
+    disabled: true
+    searchHead: https://splunk.example.com:8089
+    search: '*'
+    cronSchedule: 0 * * * *
+    endpoint: https://example.com
+    outputMode: csv
+    authType: none
+  example_source_splunk_hec:
+    type: splunk_hec
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    splunkHecAPI: /services/collector
+  example_source_azure_blob:
+    type: azure_blob
+    disabled: true
+    queueName: example-queue
+  example_source_elastic:
+    type: elastic
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    elasticAPI: /_bulk
+  example_source_confluent_cloud:
+    type: confluent_cloud
+    disabled: true
+    brokers:
+    - example.com:9092
+    topics:
+    - example-topic
+  example_source_grafana:
+    type: grafana
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    prometheusAPI: /api/v1/write
+  example_source_loki:
+    type: loki
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    lokiAPI: /loki/api/v1/push
+  example_source_prometheus_rw:
+    type: prometheus_rw
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    prometheusAPI: /api/v1/write
+  example_source_prometheus:
+    type: prometheus
+    disabled: true
+    interval: 1.0
+    logLevel: error
+  example_source_edge_prometheus:
+    type: edge_prometheus
+    disabled: true
+    discoveryType: static
+    interval: 60
+    targets:
+    - host: localhost
+      protocol: http
+      port: 9090
+      path: /metrics
+  example_source_office365_mgmt:
+    type: office365_mgmt
+    disabled: true
+    planType: enterprise_gcc
+    tenantId: example-tenant
+    appId: example-id
+  example_source_office365_service:
+    type: office365_service
+    disabled: true
+    tenantId: example-tenant
+    appId: example-id
+  # Deprecated:
+  # example_source_office365_msg_trace:
+  #   type: office365_msg_trace
+  #   disabled: true
+  #   url: https://example.com
+  #   interval: 1
+  example_source_microsoft_graph:
+    type: microsoft_graph
+    disabled: true
+    url: https://example.com
+    interval: 1
+  example_source_eventhub:
+    type: eventhub
+    disabled: true
+    brokers:
+    - example.com:9092
+    topics:
+    - example-topic
+  example_source_eventhub_amqp:
+    type: eventhub_amqp
+    disabled: true
+    consumerGroup: cribl-synthetic-consumer
+    checkpointing:
+      blobStore:
+        containerName: example-name
+  example_source_exec:
+    type: exec
+    disabled: true
+    command: printf '%s\n' '{"message":"synthetic exec source event","severity":"info"}'
+  example_source_firehose:
+    type: firehose
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_google_pubsub:
+    type: google_pubsub
+    disabled: true
+    topicName: example-topic
+    subscriptionName: example-subscription
+  example_source_cribl_tcp:
+    type: cribl_tcp
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_cribl_http:
+    type: cribl_http
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_cribl_lake_http:
+    type: cribl_lake_http
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_tcpjson:
+    type: tcpjson
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_system_metrics:
+    type: system_metrics
+    disabled: true
+  example_source_system_state:
+    type: system_state
+    disabled: true
+  example_source_kube_metrics:
+    type: kube_metrics
+    disabled: true
+  example_source_kube_logs:
+    type: kube_logs
+    disabled: true
+  example_source_kube_events:
+    type: kube_events
+    disabled: true
+  example_source_windows_metrics:
+    type: windows_metrics
+    disabled: true
+  example_source_crowdstrike:
+    type: crowdstrike
+    disabled: true
+    queueName: example-queue
+  example_source_datadog_agent:
+    type: datadog_agent
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_datagen:
+    type: datagen
+    disabled: true
+    samples:
+    - sample: '{"message":"synthetic datagen event","severity":"info","source":"cribl-catalog"}'
+      eventsPerSec: 1.0
+  example_source_http_raw:
+    type: http_raw
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_kinesis:
+    type: kinesis
+    disabled: true
+    streamName: example-name
+    region: us-east-1
+  example_source_metrics:
+    type: metrics
+    disabled: true
+    host: 0.0.0.0
+  example_source_s3:
+    type: s3
+    disabled: true
+    queueName: example-queue
+  example_source_s3_inventory:
+    type: s3_inventory
+    disabled: true
+    queueName: example-queue
+  example_source_snmp:
+    type: snmp
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_open_telemetry:
+    type: open_telemetry
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_model_driven_telemetry:
+    type: model_driven_telemetry
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_sqs:
+    type: sqs
+    disabled: true
+    queueName: example-queue
+    queueType: standard
+  example_source_syslog:
+    type: syslog
+    disabled: true
+    host: 0.0.0.0
+    udpPort: 9000
+  example_source_file:
+    type: file
+    disabled: true
+  example_source_tcp:
+    type: tcp
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_appscope:
+    type: appscope
+    disabled: true
+  example_source_wef:
+    type: wef
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    subscriptions:
+    - subscriptionName: example-subscription
+      contentFormat: Raw
+      heartbeatInterval: 1.0
+      batchTimeout: 1.0
+      targets:
+      - '*'
+      readExistingEvents: false
+      sendBookmarks: true
+      compress: true
+      locale: en-US
+      querySelector: all
+  example_source_win_event_logs:
+    type: win_event_logs
+    disabled: true
+    logNames:
+    - example-name
+  example_source_apple_unified_logs:
+    type: apple_unified_logs
+    disabled: true
+    predicate: process == "kernel"
+  example_source_raw_udp:
+    type: raw_udp
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_journal_files:
+    type: journal_files
+    disabled: true
+    path: /tmp/cribl-example
+    journals:
+    - '*.journal'
+  example_source_wiz:
+    type: wiz
+    disabled: true
+    endpoint: https://api.us1.app.wiz.io/graphql
+    authUrl: https://auth.app.wiz.io/oauth/token
+    clientId: WZ_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    contentConfig:
+    - contentType: issues
+      contentQuery: '*'
+      cronSchedule: 0 * * * *
+      earliest: -1h
+      latest: now
+      enabled: true
+    authType: manual
+    clientSecret: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+  example_source_openai:
+    type: openai
+    disabled: true
+    sendToRoutes: true
+    pqEnabled: false
+    contentConfig:
+    - contentType: audit_logs
+      contentDescription: Get organization audit logs.
+      collectPath: /organization/audit_logs
+      requestParams:
+      - name: effective_at[gt]
+        value: '`${Math.round(Date.now()/1000 - 3600)}`'
+      - name: limit
+        value: '100'
+      paginationType: response_body
+      paginationAttribute:
+      - last_id
+      paginationLastPageExpr: has_more === false
+      cronSchedule: 0 * * * *
+      earliest: -1h
+      latest: now
+      # disabled: false
+    textSecret: synthetic-openai-api-key-secret
+  example_source_wiz_webhook:
+    type: wiz_webhook
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_netflow:
+    type: netflow
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+  example_source_security_lake:
+    type: security_lake
+    disabled: true
+    queueName: example-queue
+  # BUGGY:
+  # example_source_bedrock_s3:
+  #   type: bedrock_s3
+  #   disabled: true
+  #   queueName: example-queue
+  example_source_servicenow_table:
+    type: servicenow_table
+    disabled: true
+    instance: "'https://example.service-now.com'"
+    tableName: example_table
+    cronSchedule: 0 * * * *
+    earliest: -1h
+    latest: now
+  example_source_zscaler_hec:
+    type: zscaler_hec
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    hecAPI: /services/collector
+  example_source_cloudflare_hec:
+    type: cloudflare_hec
+    disabled: true
+    host: 0.0.0.0
+    port: 9000
+    hecAPI: /services/collector
+  # BUGGY:
+  # example_source_sysdig_hec:
+  #   type: sysdig_hec
+  #   disabled: true
+  #   host: 0.0.0.0
+  #   port: 9000
+  #   hecAPI: /services/collector
+  # BUGGY:
+  # example_source_upwind_hec:
+  #   type: upwind_hec
+  #   disabled: true
+  #   host: 0.0.0.0
+  #   port: 9000
+  #   hecAPI: /services/collector
+  example_source_openai_compliance_logs:
+    type: openai_compliance_logs
+    disabled: true
+    textSecret: synthetic-openai-compliance-api-key-secret
+    accountType: workspace
+    cronSchedule: 0 * * * *
+  # BUGGY:
+  # example_source_anthropic_compliance:
+  #   type: anthropic_compliance
+  #   disabled: true
+    workspaceId: 33333333-4444-4555-8666-777777777777
+    workspaceEventTypes:
+    - AUDIT_LOG
+  example_source_okta:
+    type: okta
+    disabled: true
+    oktaDomain: https://example.okta.com
+    textSecret: synthetic-okta-api-token-secret
+- cribl_resource_type: destinations
+  example_destination_webhook:
+    type: webhook
+    url: https://example.com
+  example_destination_sentinel:
+    type: sentinel
+    cribl_require_resolved_reason: A real Sentinel ingestion URL and Azure application credentials are 
+      required during destination creation.
+    cribl_require_resolved: true
+    loginUrl: https://login.microsoftonline.com/11111111-2222-4333-8444-555555555555/oauth2/v2.0/token
+    secret: synthetic-azure-oauth-client-secret
+    client_id: "'22222222-3333-4444-8555-666666666666'"
+    endpointURLConfiguration: url
+    url: 
+      https://synthetic-dce.eastus-1.ingest.monitor.azure.com/dataCollectionRules/dcr-11111111-2222-4333-8444-555555555555/streams/Custom-CriblSynthetic_CL?api-version=2023-01-01
+    scope: https://monitor.azure.com/.default
+  example_destination_devnull:
+    type: devnull
+  example_destination_syslog:
+    type: syslog
+  example_destination_splunk:
+    type: splunk
+    host: example.com
+    port: 9000
+  example_destination_splunk_lb:
+    type: splunk_lb
+    hosts:
+    - host: example.com
+      port: 9000
+  example_destination_splunk_hec:
+    type: splunk_hec
+    url: https://splunk.example.com:8088/services/collector/event
+    authType: manual
+    token: 00000000-1111-4222-8333-444444444444
+  example_destination_wiz_hec:
+    type: wiz_hec
+    cribl_require_resolved_reason: Wiz validates the connector ID, environment, data center, and HEC token 
+      during destination creation.
+    cribl_require_resolved: true
+    wiz_connector_id: 66666666-7777-4888-8999-aaaaaaaaaaaa
+    wiz_environment: Production
+    data_center: us1
+    wiz_sourcetype: cribl:example
+    authType: manual
+    token: CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+  example_destination_tcpjson:
+    type: tcpjson
+  example_destination_wavefront:
+    type: wavefront
+    domain: synthetic.wavefront.com
+    authType: manual
+    token: synthetic-wavefront-api-token
+  example_destination_signalfx:
+    type: signalfx
+    realm: us0
+    authType: manual
+    token: synthetic-signalfx-access-token
+  example_destination_filesystem:
+    type: filesystem
+    destPath: /tmp/cribl-example
+  example_destination_s3:
+    type: s3
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+  example_destination_azure_blob:
+    type: azure_blob
+    cribl_require_resolved_reason: Azure Storage parses and validates the connection string and target 
+      container during destination creation.
+    cribl_require_resolved: true
+    containerName: cribl-synthetic
+    stagePath: /tmp/cribl-example
+    authType: manual
+    connectionString: 
+      DefaultEndpointsProtocol=https;AccountName=criblsyntheticacct;AccountKey=c3ludGhldGljLWF6dXJlLXN0b3JhZ2Uta2V5LW1hdGVyaWFsLTMy;EndpointSuffix=core.windows.net
+  example_destination_azure_data_explorer:
+    type: azure_data_explorer
+    clusterUrl: https://cribl-synthetic.eastus.kusto.windows.net
+    database: example_database
+    table: example_table
+    oauthEndpoint: https://login.microsoftonline.com/11111111-2222-4333-8444-555555555555/oauth2/v2.0/token
+    tenantId: 11111111-2222-4333-8444-555555555555
+    clientId: 22222222-3333-4444-8555-666666666666
+    scope: https://cribl-synthetic.eastus.kusto.windows.net/.default
+    oauthType: clientSecret
+    compress: none
+    clientSecret: synthetic-adx-oauth-client-secret
+  example_destination_azure_logs:
+    type: azure_logs
+    logType: CriblSynthetic
+    authType: manual
+    workspaceId: 33333333-4444-4555-8666-777777777777
+    workspaceKey: c3ludGhldGljLWxvZy1hbmFseXRpY3Mtd29ya3NwYWNlLWtleS1tYXRlcmlhbA==
+  example_destination_kinesis:
+    type: kinesis
+    streamName: example-name
+    region: us-east-1
+  example_destination_honeycomb:
+    type: honeycomb
+    dataset: example-dataset
+    authType: manual
+    team: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  example_destination_azure_eventhub:
+    type: azure_eventhub
+    brokers:
+    - example.com:9092
+    topic: example-topic
+  # BUGGY:
+  # example_destination_google_bigquery:
+  #   type: google_bigquery
+  #   projectId: example-project
+  #   datasetId: example-dataset
+  #   tableId: example_table
+  #   googleAuthMethod: auto
+  example_destination_google_chronicle:
+    type: google_chronicle
+    cribl_require_resolved_reason: Google Chronicle parses the service-account JSON and requires real project 
+      credentials and a real log type.
+    cribl_require_resolved: true
+    logFormatType: unstructured
+    logType: CRIBL_SYNTHETIC
+    authenticationMethod: serviceAccount
+    serviceAccountCredentials: |
+      {
+        "type": "service_account",
+        "project_id": "cribl-synthetic-project",
+        "private_key_id": "1111111111111111111111111111111111111111",
+        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC2ML1WFts5YEG1\nMlhIte5yYRs+isP4FRpOagEj0wiALzPUaVxds5EYfTZXi2cY5YB852AWLmxv6mZx\nfh+Qo4Kk1/FiZWkAuSrHmn6eWmNXxnmWNfxwtQuzXsvIsNimpQJQVZ95zL8Ah4rL\nNJquvHbJoWG6KC5j0TgELoOJvupQzIucQ00l13ZBPFED1y53dSDNrOz39qViXFwG\nHgFqhENnKKtZtKpu56jD88wQlsvx+qXjI8n+zvCoKPfDelikpSxdf1ky/o7ffX0I\nW0C2oOTp06aUdqk2yo5R9s/vAPmD8M1OZ5OBVl/7UVZSqUyB0sZV3gd5rLZKaEVd\nAt2KdwzNAgMBAAECggEALSxJjcJuCbxhnmVEuYaOgEKuiCPM8kJ9OssSzEijd3D8\nt2KGWd9PjxRguHUik2w4HwAZdXZ+QYOLcgF1Hx5Dos6+FYkSb3D59/LJCUddEWLv\nO7zYAjQJmihbe7/JgAwy1itctsz64M06rya0YbXt+BFxE0CqO+qgqnzD9Y/mNjEN\n7WYNe8n2ws/kKMvJPBLYjp/etVLcdakpsI8+2TK3yHpsWS19HnJLB2uOMx1Qr/VD\n1Hmx9Nj+3YtBQEWWaPs8fnAMTfR7Y0Qct1h2F5aBfjjHy9EqKzxRADTphkWGLS89\n09LahqapsQ5tYA7NoVUlTFa2hCvwWLfqmO52cpdFAQKBgQDmT1uk6JU8fmqn9SuW\nR8XbIu1jwL6vPKDjEJYmtlKGbDjw1bTTquAFBWi7N5XglEuNUCzPf2U9rOTkDjur\nFhEIvBMMDfQjWCrmVH1VNxyT8RQeTVeHAKOLDGDnklgQ2WG12lwSNGb1ItT1s5YA\nlJhwtC/l3SwN/Ml11uXGOtqugQKBgQDKg0wLruE3sV5g5kbsf26LHM+JgxEVTyH9\nACJl2tq4LhBZxEWQG8xxb/eYc00gT9w8SQ2MM3I+FXCaGZIqSGwdnhchLqNxv2Zw\nfbtxSn5+aVUKaDTR16Z4LzExyDjDMPfjpOd2J335EH2ZdpeBBEGgbvF1r6cU+2Lw\nb+QmIIiQTQKBgQDM4Zn4SQPBzgAZrEv7I5xKxnaCQAwiHgBOHwpEI/ukI5BABw0X\nI7KoJNi3e8pz/9h6PPGwIXex9yWkD1lbaIT8zTrwhVVDQALh5hWdAisFHPi1wD32\nFkZmwztNpm17h7aZrUgs1bslpbfnX7w4hfhagqD9jtTLGK8rimHcB61UgQKBgCTo\nWOuoK5Oi17iBP1vKvbLMxWYiZPKlQWSCqcI2aLY4bvJtOuBQsKnb5hv6p4vEAjda\neQWcOq3l6merUWAzYsDjFwQNI+yPHXRS9d5n3TXcrIsBAt9blhNBRo30F6Q7QHJU\nk3qNKABEaR+W5XW1+N/sWEVChgjk59s6CTKJq1nhAoGAKqqGS0KvNSD1YXzDHa5g\nFQrUCTZxOntFg1k/186q8oQx2Emr7/33JMyS1g9cbr+mK/VMeGT2NFLO4tmX9lTJ\nSGEbl8wCm5pjqB2BR3RoEwVxJ9K0SRE8/HFpJN52W9JihDiDhT0kurCS/UVa+k63\nC3v7WzQrnPgkgCy2ZhagedE=\n-----END PRIVATE KEY-----\n",
+        "client_email": "cribl-synthetic@cribl-synthetic-project.iam.gserviceaccount.com",
+        "client_id": "123456789012345678901",
+        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token",
+        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+        "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/cribl-synthetic%40cribl-synthetic-project.iam.gserviceaccount.com",
+        "universe_domain": "googleapis.com"
+      }
+  example_destination_google_cloud_storage:
+    type: google_cloud_storage
+    bucket: example-bucket
+    region: us-east-1
+    endpoint: https://example.com
+    stagePath: /tmp/cribl-example
+  example_destination_google_cloud_logging:
+    type: google_cloud_logging
+    cribl_require_resolved_reason: Google Cloud Logging parses the service-account JSON and requires a real 
+      project and service account.
+    cribl_require_resolved: true
+    logLocationType: project
+    logNameExpression: "'cribl-synthetic-log'"
+    logLocationExpression: "'cribl-synthetic-project'"
+    googleAuthMethod: manual
+    serviceAccountCredentials: |
+      {
+        "type": "service_account",
+        "project_id": "cribl-synthetic-project",
+        "private_key_id": "1111111111111111111111111111111111111111",
+        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC2ML1WFts5YEG1\nMlhIte5yYRs+isP4FRpOagEj0wiALzPUaVxds5EYfTZXi2cY5YB852AWLmxv6mZx\nfh+Qo4Kk1/FiZWkAuSrHmn6eWmNXxnmWNfxwtQuzXsvIsNimpQJQVZ95zL8Ah4rL\nNJquvHbJoWG6KC5j0TgELoOJvupQzIucQ00l13ZBPFED1y53dSDNrOz39qViXFwG\nHgFqhENnKKtZtKpu56jD88wQlsvx+qXjI8n+zvCoKPfDelikpSxdf1ky/o7ffX0I\nW0C2oOTp06aUdqk2yo5R9s/vAPmD8M1OZ5OBVl/7UVZSqUyB0sZV3gd5rLZKaEVd\nAt2KdwzNAgMBAAECggEALSxJjcJuCbxhnmVEuYaOgEKuiCPM8kJ9OssSzEijd3D8\nt2KGWd9PjxRguHUik2w4HwAZdXZ+QYOLcgF1Hx5Dos6+FYkSb3D59/LJCUddEWLv\nO7zYAjQJmihbe7/JgAwy1itctsz64M06rya0YbXt+BFxE0CqO+qgqnzD9Y/mNjEN\n7WYNe8n2ws/kKMvJPBLYjp/etVLcdakpsI8+2TK3yHpsWS19HnJLB2uOMx1Qr/VD\n1Hmx9Nj+3YtBQEWWaPs8fnAMTfR7Y0Qct1h2F5aBfjjHy9EqKzxRADTphkWGLS89\n09LahqapsQ5tYA7NoVUlTFa2hCvwWLfqmO52cpdFAQKBgQDmT1uk6JU8fmqn9SuW\nR8XbIu1jwL6vPKDjEJYmtlKGbDjw1bTTquAFBWi7N5XglEuNUCzPf2U9rOTkDjur\nFhEIvBMMDfQjWCrmVH1VNxyT8RQeTVeHAKOLDGDnklgQ2WG12lwSNGb1ItT1s5YA\nlJhwtC/l3SwN/Ml11uXGOtqugQKBgQDKg0wLruE3sV5g5kbsf26LHM+JgxEVTyH9\nACJl2tq4LhBZxEWQG8xxb/eYc00gT9w8SQ2MM3I+FXCaGZIqSGwdnhchLqNxv2Zw\nfbtxSn5+aVUKaDTR16Z4LzExyDjDMPfjpOd2J335EH2ZdpeBBEGgbvF1r6cU+2Lw\nb+QmIIiQTQKBgQDM4Zn4SQPBzgAZrEv7I5xKxnaCQAwiHgBOHwpEI/ukI5BABw0X\nI7KoJNi3e8pz/9h6PPGwIXex9yWkD1lbaIT8zTrwhVVDQALh5hWdAisFHPi1wD32\nFkZmwztNpm17h7aZrUgs1bslpbfnX7w4hfhagqD9jtTLGK8rimHcB61UgQKBgCTo\nWOuoK5Oi17iBP1vKvbLMxWYiZPKlQWSCqcI2aLY4bvJtOuBQsKnb5hv6p4vEAjda\neQWcOq3l6merUWAzYsDjFwQNI+yPHXRS9d5n3TXcrIsBAt9blhNBRo30F6Q7QHJU\nk3qNKABEaR+W5XW1+N/sWEVChgjk59s6CTKJq1nhAoGAKqqGS0KvNSD1YXzDHa5g\nFQrUCTZxOntFg1k/186q8oQx2Emr7/33JMyS1g9cbr+mK/VMeGT2NFLO4tmX9lTJ\nSGEbl8wCm5pjqB2BR3RoEwVxJ9K0SRE8/HFpJN52W9JihDiDhT0kurCS/UVa+k63\nC3v7WzQrnPgkgCy2ZhagedE=\n-----END PRIVATE KEY-----\n",
+        "client_email": "cribl-synthetic@cribl-synthetic-project.iam.gserviceaccount.com",
+        "client_id": "123456789012345678901",
+        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token",
+        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+        "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/cribl-synthetic%40cribl-synthetic-project.iam.gserviceaccount.com",
+        "universe_domain": "googleapis.com"
+      }
+  example_destination_google_cloud_observability:
+    type: google_cloud_observability
+    googleAuthMethod: auto
+  example_destination_google_pubsub:
+    type: google_pubsub
+    topicName: example-topic
+  example_destination_exabeam:
+    type: exabeam
+    cribl_require_resolved_reason: Exabeam requires a real collector UUID, endpoint, bucket, and HMAC 
+      credentials during destination creation.
+    cribl_require_resolved: true
+    bucket: cribl-synthetic-exabeam-bucket
+    region: us-east-1
+    stagePath: /tmp/cribl-example
+    endpoint: https://collector.synthetic.invalid
+    collectorInstanceId: 44444444-5555-4666-8777-888888888888
+    awsApiKey: EXAB1111111111111111
+    awsSecretKey: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+  example_destination_kafka:
+    type: kafka
+    brokers:
+    - example.com:9092
+    topic: example-topic
+  example_destination_confluent_cloud:
+    type: confluent_cloud
+    brokers:
+    - example.com:9092
+    topic: example-topic
+  example_destination_msk:
+    type: msk
+    brokers:
+    - example.com:9092
+    topic: example-topic
+    awsAuthenticationMethod: auto
+    region: us-east-1
+  example_destination_elastic:
+    type: elastic
+    index: example-index
+    url: http://elastic.example.com:9200/_bulk
+  example_destination_elastic_cloud:
+    type: elastic_cloud
+    # url = Cloud ID
+    url: 
+      my-production-deployment:dXMtZWFzdDQuZ2NwLmVsYXN0aWMtY2xvdWQuY29tJGVzLWRlYWRiZWVmMTIzNDU2Nzg5MCRrYi1kZWFkYmVlZjEyMzQ1Njc4OTA=
+    index: example-index
+    auth:
+      disabled: false
+      username: elastic
+      password: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  example_destination_newrelic:
+    type: newrelic
+    authType: manual
+    apiKey: NRAK-111111111111111111111111111
+  example_destination_newrelic_events:
+    type: newrelic_events
+    accountId: '1234567'
+    eventType: CriblSyntheticEvent
+    authType: manual
+    apiKey: NRAK-222222222222222222222222222
+  example_destination_influxdb:
+    type: influxdb
+    url: https://example.com
+    database: cribl_synthetic
+  example_destination_cloudwatch:
+    type: cloudwatch
+    cribl_require_resolved_reason: CloudWatch validates the supplied AWS credentials and target log resources 
+      during destination creation.
+    cribl_require_resolved: true
+    logGroupName: /cribl/synthetic
+    logStreamName: synthetic-stream
+    region: us-east-1
+    awsAuthenticationMethod: manual
+    awsApiKey: AKIA1111111111111111
+    awsSecretKey: ssssssssssssssssssssssssssssssssssssssss
+  example_destination_minio:
+    type: minio
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+    endpoint: https://example.com
+  example_destination_statsd:
+    type: statsd
+    protocol: udp
+    host: example.com
+    port: 9000
+  example_destination_statsd_ext:
+    type: statsd_ext
+    protocol: udp
+    host: example.com
+    port: 9000
+  example_destination_graphite:
+    type: graphite
+    protocol: udp
+    host: example.com
+    port: 9000
+  example_destination_router:
+    type: router
+    rules:
+    - filter: 'true'
+      output: example_destination_devnull
+  example_destination_sns:
+    type: sns
+    cribl_require_resolved_reason: SNS validates the topic ARN, AWS credentials, region, and access during 
+      destination creation.
+    cribl_require_resolved: true
+    topicArn: "'arn:aws:sns:us-east-1:123456789012:cribl-synthetic-topic.fifo'"
+    messageGroupId: "'cribl-synthetic-group'"
+    region: us-east-1
+    awsAuthenticationMethod: manual
+    awsApiKey: AKIA1111111111111111
+    awsSecretKey: ssssssssssssssssssssssssssssssssssssssss
+  example_destination_sqs:
+    type: sqs
+    cribl_require_resolved_reason: SQS validates the queue, AWS credentials, region, and access during 
+      destination creation.
+    cribl_require_resolved: true
+    queueName: cribl-synthetic-queue
+    queueType: standard
+    region: us-east-1
+    awsAuthenticationMethod: manual
+    awsApiKey: AKIA1111111111111111
+    awsSecretKey: ssssssssssssssssssssssssssssssssssssssss
+  example_destination_snmp:
+    type: snmp
+    hosts:
+    - host: example.com
+      port: 9000
+  example_destination_sumo_logic:
+    type: sumo_logic
+    url: https://example.com
+  example_destination_datadog:
+    type: datadog
+    authType: manual
+    apiKey: dddddddddddddddddddddddddddddddd
+  example_destination_grafana_cloud:
+    type: grafana_cloud
+    lokiUrl: https://example.com
+    lokiAuth:
+      authType: token
+      token: synthetic-grafana-cloud-token
+  example_destination_loki:
+    type: loki
+    url: https://example.com
+  # BUGGY:
+  # example_destination_amazon_managed_prometheus:
+  #   type: amazon_managed_prometheus
+  #   url: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-example/api/v1/remote_write
+  #   awsAuthenticationMethod: auto
+  #   region: us-east-1
+  example_destination_prometheus:
+    type: prometheus
+    url: https://example.com
+  example_destination_ring:
+    type: ring
+    format: json
+    maxDataSize: 1GB
+    maxDataTime: 24h
+    compress: gzip
+    destPath: $CRIBL_HOME/state/synthetic-ring
+  example_destination_open_telemetry:
+    type: open_telemetry
+    endpoint: https://example.com
+  example_destination_service_now:
+    type: service_now
+    endpoint: https://example.com
+    tokenSecret: synthetic-servicenow-token-secret
+    otlpVersion: 1.3.1
+    protocol: grpc
+  example_destination_dataset:
+    type: dataset
+    authType: manual
+    apiKey: synthetic-dataset-api-key
+  example_destination_cribl_tcp:
+    type: cribl_tcp
+    loadBalanced: false
+    host: 127.0.0.1
+    port: 10300
+    compression: none
+  example_destination_cribl_http:
+    type: cribl_http
+    loadBalanced: false
+    url: http://127.0.0.1:10200
+    compression: none
+  example_destination_cribl_search_engine:
+    type: cribl_search_engine
+    cribl_require_resolved_reason: A real Cribl Search HTTP source endpoint is required during destination 
+      creation.
+    cribl_require_resolved: true
+    url: http://127.0.0.1:10200
+  example_destination_humio_hec:
+    type: humio_hec
+    url: https://example.com
+    format: JSON
+  example_destination_crowdstrike_next_gen_siem:
+    type: crowdstrike_next_gen_siem
+    url: https://example.com
+    format: JSON
+  example_destination_dl_s3:
+    type: dl_s3
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+  example_destination_security_lake:
+    type: security_lake
+    assumeRoleArn: arn:aws:iam::123456789012:role/cribl-example-role
+    bucket: example-bucket
+    region: us-east-1
+    stagePath: /tmp/cribl-example
+    accountId: '123456789012'
+    customSource: cribl-example
+  example_destination_cribl_lake:
+    type: cribl_lake
+    cribl_require_resolved_reason: destPath must name an existing, permitted Cribl Lake dataset in this 
+      deployment.
+    cribl_require_resolved: true
+    destPath: synthetic_dataset
+  example_destination_disk_spool:
+    type: disk_spool
+    timeWindow: 10m
+    maxDataSize: 1GB
+    maxDataTime: 24h
+    compress: gzip
+  example_destination_click_house:
+    type: click_house
+    url: https://example.com
+    database: example_database
+    tableName: example_table
+  # BUGGY:
+  # example_destination_customer_metrics_storage:
+  #   type: customer_metrics_storage
+  #   url: https://example.com
+  #   database: example_database
+  #   tableName: example_table
+  example_destination_local_search_storage:
+    type: local_search_storage
+    url: http://127.0.0.1:20000
+    database: synthetic_search
+    tableName: synthetic_events
+  example_destination_xsiam:
+    type: xsiam
+  example_destination_netflow:
+    type: netflow
+    hosts:
+    - host: example.com
+      port: 9000
+  example_destination_dynatrace_http:
+    type: dynatrace_http
+    format: json_array
+    endpoint: cloud
+    telemetryType: logs
+    environmentId: abc12345
+    authType: token
+    token: dt0c01.synthetic-dynatrace-api-token
+  example_destination_dynatrace_otlp:
+    type: dynatrace_otlp
+    protocol: http
+    endpoint: https://example.com
+    otlpVersion: 1.3.1
+    endpointType: saas
+    tokenSecret: synthetic-dynatrace-token-secret
+  example_destination_sentinel_one_ai_siem:
+    type: sentinel_one_ai_siem
+    region: US
+    endpoint: /services/collector/event
+    authType: manual
+    token: synthetic-sentinelone-write-token
+  example_destination_chronicle:
+    type: chronicle
+    cribl_require_resolved_reason: Google SecOps requires a real customer UUID, project, log type, and 
+      service-account credentials.
+    cribl_require_resolved: true
+    region: us-east-1
+    logType: CRIBL_SYNTHETIC
+    gcpProjectId: cribl-synthetic-project
+    gcpInstance: 55555555-6666-4777-8888-999999999999
+    authenticationMethod: serviceAccount
+    serviceAccountCredentials: |
+      {
+        "type": "service_account",
+        "project_id": "cribl-synthetic-project",
+        "private_key_id": "1111111111111111111111111111111111111111",
+        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC2ML1WFts5YEG1\nMlhIte5yYRs+isP4FRpOagEj0wiALzPUaVxds5EYfTZXi2cY5YB852AWLmxv6mZx\nfh+Qo4Kk1/FiZWkAuSrHmn6eWmNXxnmWNfxwtQuzXsvIsNimpQJQVZ95zL8Ah4rL\nNJquvHbJoWG6KC5j0TgELoOJvupQzIucQ00l13ZBPFED1y53dSDNrOz39qViXFwG\nHgFqhENnKKtZtKpu56jD88wQlsvx+qXjI8n+zvCoKPfDelikpSxdf1ky/o7ffX0I\nW0C2oOTp06aUdqk2yo5R9s/vAPmD8M1OZ5OBVl/7UVZSqUyB0sZV3gd5rLZKaEVd\nAt2KdwzNAgMBAAECggEALSxJjcJuCbxhnmVEuYaOgEKuiCPM8kJ9OssSzEijd3D8\nt2KGWd9PjxRguHUik2w4HwAZdXZ+QYOLcgF1Hx5Dos6+FYkSb3D59/LJCUddEWLv\nO7zYAjQJmihbe7/JgAwy1itctsz64M06rya0YbXt+BFxE0CqO+qgqnzD9Y/mNjEN\n7WYNe8n2ws/kKMvJPBLYjp/etVLcdakpsI8+2TK3yHpsWS19HnJLB2uOMx1Qr/VD\n1Hmx9Nj+3YtBQEWWaPs8fnAMTfR7Y0Qct1h2F5aBfjjHy9EqKzxRADTphkWGLS89\n09LahqapsQ5tYA7NoVUlTFa2hCvwWLfqmO52cpdFAQKBgQDmT1uk6JU8fmqn9SuW\nR8XbIu1jwL6vPKDjEJYmtlKGbDjw1bTTquAFBWi7N5XglEuNUCzPf2U9rOTkDjur\nFhEIvBMMDfQjWCrmVH1VNxyT8RQeTVeHAKOLDGDnklgQ2WG12lwSNGb1ItT1s5YA\nlJhwtC/l3SwN/Ml11uXGOtqugQKBgQDKg0wLruE3sV5g5kbsf26LHM+JgxEVTyH9\nACJl2tq4LhBZxEWQG8xxb/eYc00gT9w8SQ2MM3I+FXCaGZIqSGwdnhchLqNxv2Zw\nfbtxSn5+aVUKaDTR16Z4LzExyDjDMPfjpOd2J335EH2ZdpeBBEGgbvF1r6cU+2Lw\nb+QmIIiQTQKBgQDM4Zn4SQPBzgAZrEv7I5xKxnaCQAwiHgBOHwpEI/ukI5BABw0X\nI7KoJNi3e8pz/9h6PPGwIXex9yWkD1lbaIT8zTrwhVVDQALh5hWdAisFHPi1wD32\nFkZmwztNpm17h7aZrUgs1bslpbfnX7w4hfhagqD9jtTLGK8rimHcB61UgQKBgCTo\nWOuoK5Oi17iBP1vKvbLMxWYiZPKlQWSCqcI2aLY4bvJtOuBQsKnb5hv6p4vEAjda\neQWcOq3l6merUWAzYsDjFwQNI+yPHXRS9d5n3TXcrIsBAt9blhNBRo30F6Q7QHJU\nk3qNKABEaR+W5XW1+N/sWEVChgjk59s6CTKJq1nhAoGAKqqGS0KvNSD1YXzDHa5g\nFQrUCTZxOntFg1k/186q8oQx2Emr7/33JMyS1g9cbr+mK/VMeGT2NFLO4tmX9lTJ\nSGEbl8wCm5pjqB2BR3RoEwVxJ9K0SRE8/HFpJN52W9JihDiDhT0kurCS/UVa+k63\nC3v7WzQrnPgkgCy2ZhagedE=\n-----END PRIVATE KEY-----\n",
+        "client_email": "cribl-synthetic@cribl-synthetic-project.iam.gserviceaccount.com",
+        "client_id": "123456789012345678901",
+        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token",
+        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+        "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/cribl-synthetic%40cribl-synthetic-project.iam.gserviceaccount.com",
+        "universe_domain": "googleapis.com"
+      }
+  example_destination_databricks:
+    type: databricks
+    cribl_require_resolved_reason: This Cribl deployment requires clientTextSecret to reference an existing 
+      Cribl text secret and validates the Databricks workspace fields.
+    cribl_require_resolved: true
+    workspaceId: '1234567890123456'
+    scope: all-apis
+    clientId: 77777777-8888-4999-8aaa-bbbbbbbbbbbb
+    catalog: main
+    schema: external
+    eventsVolumeName: events
+    clientTextSecret: synthetic-databricks-oauth-secret
+  example_destination_microsoft_fabric:
+    type: microsoft_fabric
+    topic: example-topic
+    bootstrap_server: example.com
+  example_destination_cloudflare_r2:
+    type: cloudflare_r2
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+    endpoint: https://example.com
+  example_destination_nutanix_objects:
+    type: nutanix_objects
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+    endpoint: https://example.com
+  example_destination_storj_s3:
+    type: storj_s3
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+    endpoint: https://example.com
+  example_destination_alphasoc_s3:
+    type: alphasoc_s3
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+  example_destination_dell_s3:
+    type: dell_s3
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+    endpoint: https://example.com
+  example_destination_cloudian_s3:
+    type: cloudian_s3
+    endpoint: https://example.com
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+  example_destination_scality_s3:
+    type: scality_s3
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+    endpoint: https://example.com
+  example_destination_alibaba_cloud_s3:
+    type: alibaba_cloud_s3
+    bucket: example-bucket
+    stagePath: /tmp/cribl-example
+    endpoint: https://example.com
+  # BUGGY:
+  # example_destination_ibm_cloud_s3:
+  #   type: ibm_cloud_s3
+  #   endpoint: https://example.com
+  #   bucket: example-bucket
+  #   stagePath: /tmp/cribl-example
