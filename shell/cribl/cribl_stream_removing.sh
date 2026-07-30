@@ -2,153 +2,217 @@
 
 set -euo pipefail
 
-# Stops + Uninstalls Cribl Stream from the system (Temp directory + User + Group + Systemd autostart)
-# Creates a backup in '$HOME/cribl-backup-$(date +%Y%m%d-%H%M%S)'
+#
+# Removes Cribl Stream from the system.
+# - Stops and disables the service
+# - Removes the systemd unit
+# - Deletes the cribl user/group
+# - Removes installation and temporary files
+# - OPTIONAL: Creates a backup in '/root/cribl-backup-$(date +%Y%m%d-%H%M%S)'
+#
 
-#
-# Check if script is executed with root permissions
-#
-if [[ $EUID -ne 0 ]]; then
-    echo "Run as root: sudo $0" >&2
+########################################
+# Root check
+########################################
+
+if (( EUID != 0 )); then
+    echo "Run as root:"
+    echo "    sudo $0 <CRIBL_HOME> <CRIBL_PORT>"
+    echo "Example:"
+    echo "    sudo $0 /opt/cribl/ 9000"
     exit 1
 fi
 
-#
-# Check if arguments are present
-#
-if [[ $# -ne 2 ]]; then
-    echo "Usage: <CRIBL_HOME> <CRIBL_PORT>"
+########################################
+# Arguments
+########################################
+
+if (( $# != 2 )); then
+    echo "Usage:"
+    echo "    sudo $0 <CRIBL_HOME> <CRIBL_PORT>"
+    echo "Example:"
+    echo "    sudo $0 /opt/cribl/ 9000"
     exit 1
 fi
 
-CRIBL_HOME="$1"
+CRIBL_HOME="${1%/}"
 CRIBL_PORT="$2"
 
-#
-# Check for executable => Otherwise abort (Could use -e instead of -x)
-#
-if [[ -x "$CRIBL_HOME/bin/cribl" ]]; then
-    echo "Executable found at '$CRIBL_HOME/bin/cribl'"
-else
-    echo "ERROR: executable '/bin/cribl' does not exist at: $CRIBL_HOME"
+########################################
+# Verify installation
+########################################
+
+if [[ ! -x "$CRIBL_HOME/bin/cribl" ]]; then
+    echo "Cribl executable not found:"
+    echo "    $CRIBL_HOME/bin/cribl"
     exit 1
 fi
 
 echo "========================================"
-echo "Cribl Stream Cleanup Script"
-echo "CRIBL_HOME: $CRIBL_HOME"
-echo "CRIBL_PORT: $CRIBL_PORT"
+echo "Cribl - Cleanup Script"
+echo "CRIBL_HOME : $CRIBL_HOME"
+echo "CRIBL_PORT : $CRIBL_PORT"
 echo "========================================"
 
-read -rp "This will remove Cribl Stream and associated files. Continue? [y/N] " CONFIRM
-if [[ ! "$CONFIRM" =~ ^[Yy]$ ]]; then
+read -rp "Continue? [y/N] " CONFIRM
+
+[[ "$CONFIRM" =~ ^[Yy]$ ]] || {
     echo "Aborted."
     exit 0
-fi
-
-#
-# Disable boot-start (optional)
-#
-if [[ -x "$CRIBL_HOME/bin/cribl" ]]; then
-    echo "Disabling boot-start..."
-    sudo "$CRIBL_HOME/bin/cribl" boot-start disable || true
-else
-    echo "WARNING: Cribl binary not found. Skipping boot-start disable."
-fi
-
-#
-# Stop Cribl Stream - Variant 1 - Without systemd
-#
-if [[ -x "$CRIBL_HOME/bin/cribl" ]]; then
-    echo "Stopping Cribl Stream... (without systemd)"
-    sudo "$CRIBL_HOME/bin/cribl" stop || true
-else
-    echo "WARNING: Cribl binary not found. Skipping stop."
-fi
-
-#
-# Stop Cribl Stream - Variant 2 - With systemd
-#
-if [[ -x "$CRIBL_HOME/bin/cribl" ]]; then
-    echo "Stopping Cribl Stream... (systemd)"
-    sudo systemctl stop cribl.service || true
-else
-    echo "WARNING: Cribl binary not found. Skipping stop."
-fi
-
-#
-# Backup configuration/data
-#
-BACKUP_DIR="$HOME/cribl-backup-$(date +%Y%m%d-%H%M%S)"
-
-echo "Backing up $CRIBL_HOME to $BACKUP_DIR..."
-mkdir -p "$BACKUP_DIR"
-cp -a "$CRIBL_HOME" "$BACKUP_DIR/" || {
-    echo "WARNING: Backup failed."
 }
 
-echo "Backup stored at: $BACKUP_DIR"
+########################################
+# Disable / stop service
+########################################
 
-#
-# Delete cribl user
-#
-if id -u cribl >/dev/null 2>&1; then
-    echo "Deleting user 'cribl'..."
-    sudo userdel cribl || true
-else
-    echo "User 'cribl' does not exist."
+if command -v systemctl >/dev/null 2>&1; then
+
+    echo
+    echo "Stopping systemd service..."
+
+    systemctl stop cribl.service 2>/dev/null || true
+
+    echo "Disabling service..."
+
+    systemctl disable cribl.service 2>/dev/null || true
+
+    SERVICE_FILE="$(systemctl show \
+        -p FragmentPath \
+        --value \
+        cribl.service 2>/dev/null || true)"
+
+    if [[ -n "$SERVICE_FILE" && -f "$SERVICE_FILE" ]]; then
+        echo "Removing unit:"
+        echo "    $SERVICE_FILE"
+
+        rm -f "$SERVICE_FILE"
+    fi
+
+    systemctl daemon-reload || true
+    systemctl reset-failed || true
+
 fi
 
-#
-# Delete cribl group
-#
-if getent group cribl >/dev/null 2>&1; then
-    echo "Deleting group 'cribl'..."
-    sudo groupdel cribl || true
+########################################
+# Stop remaining Cribl processes
+########################################
+
+echo
+echo "Stopping remaining Cribl processes..."
+
+# pkill -f "$CRIBL_HOME" 2>/dev/null || true
+pkill -u cribl 2>/dev/null || true
+
+# Wait for all processes to be finished
+while pgrep -u cribl >/dev/null 2>&1; do
+    sleep 1
+done
+
+########################################
+# Backup
+########################################
+
+BACKUP_DIR="/root/cribl-backup-$(date +%Y%m%d-%H%M%S)"
+
+echo
+read -rp "Create a backup of '$CRIBL_HOME' in '$BACKUP_DIR' before removal? [y/N] " DO_BACKUP
+
+if [[ "$DO_BACKUP" =~ ^[Yy]$ ]]; then
+    echo "Backing up installation..."
+
+    install -d "$BACKUP_DIR"
+
+    if cp -a "$CRIBL_HOME" "$BACKUP_DIR/"; then
+        echo "Backup stored at:"
+        echo "    $BACKUP_DIR"
+    else
+        echo "WARNING: Backup failed."
+    fi
+
 else
-    echo "Group 'cribl' does not exist."
+    echo "Skipping backup."
+    BACKUP_DIR="BACKUP SKIPPED !!!"
 fi
 
-#
-# Remove installation directory
-#
-echo "Removing installation directory..."
-sudo rm -rf "$CRIBL_HOME"
+# BACKUP_DIR="/root/cribl-backup-$(date +%Y%m%d-%H%M%S)"
 
-#
-# Remove common local Cribl files
-#
-echo "Searching for Cribl-related local files..."
+# echo
+# echo "Backing up installation..."
 
-find /var/tmp -maxdepth 3 \( -name "*.dat" -o -iname "*cribl*" \) \
-    -exec sudo rm -rf {} + 2>/dev/null || true
+# install -d "$BACKUP_DIR"
 
-find /var/lib -maxdepth 3 -iname "*cribl*" \
-    -exec sudo rm -rf {} + 2>/dev/null || true
+# cp -a "$CRIBL_HOME" "$BACKUP_DIR/" || \
+#     echo "WARNING: Backup failed."
 
-find /var/log -maxdepth 3 -iname "*cribl*" \
-    -exec sudo rm -rf {} + 2>/dev/null || true
+# echo "Backup stored at:"
+# echo "    $BACKUP_DIR"
 
-#
-# Remove leftover temp files
-#
-echo "Removing Cribl temporary files from /tmp..."
-find /tmp -maxdepth 1 -type d -iname "cribl*" \
-    -exec sudo rm -rf {} + 2>/dev/null || true
+########################################
+# Delete user/group
+########################################
 
-find /tmp -maxdepth 1 -type f -iname "cribl*" \
-    -exec sudo rm -f {} + 2>/dev/null || true
+echo
+echo "Removing user..."
 
-#
-# Make port free again
-#
-echo "Kills service on the port: $CRIBL_PORT"
-sudo fuser -k $CRIBL_PORT/tcp || echo "Port not found! Check yourself"
+if id cribl &>/dev/null; then
+    userdel -r cribl 2>/dev/null || true
+fi
 
-#
-# Final output
-#
+echo "Removing group..."
+
+if getent group cribl >/dev/null; then
+    groupdel cribl 2>/dev/null || true
+fi
+
+########################################
+# Remove installation
+########################################
+
+echo
+echo "Removing installation..."
+
+rm -rf "$CRIBL_HOME"
+
+########################################
+# Remove leftover files
+########################################
+
+echo
+echo "Removing leftover files..."
+
+find /var/tmp -maxdepth 3 \
+    \( -iname "*cribl*" -o -name "*.dat" \) \
+    -exec rm -rf {} + 2>/dev/null || true
+
+find /var/lib -maxdepth 3 \
+    -iname "*cribl*" \
+    -exec rm -rf {} + 2>/dev/null || true
+
+find /var/log -maxdepth 3 \
+    -iname "*cribl*" \
+    -exec rm -rf {} + 2>/dev/null || true
+
+find /tmp -maxdepth 1 \
+    -iname "cribl*" \
+    -exec rm -rf {} + 2>/dev/null || true
+
+########################################
+# Kill anything still using the port
+########################################
+
+echo
+echo "Releasing TCP port $CRIBL_PORT..."
+
+fuser -k "${CRIBL_PORT}/tcp" 2>/dev/null || true
+
+########################################
+# Finished
+########################################
+
+echo
 echo "========================================"
 echo "Cribl cleanup completed."
-echo "Backup location: $BACKUP_DIR"
+echo
+echo "Backup:"
+echo "    $BACKUP_DIR"
 echo "========================================"
