@@ -8,7 +8,7 @@
    * [Specific versions with multiline commands in python](#specific-versions-with-multiline-commands-in-python)
    * [Get cached python versions (Alias variant)](#get-cached-python-versions-alias-variant)
 - [scp](#scp)
-   * [Copy folder + sub-folders](#copy-folder-sub-folders)
+   * [Copy folder and sub-folders](#copy-folder-and-sub-folders)
 - [ssh](#ssh)
    * [Local port forwarding (Background)](#local-port-forwarding-background)
    * [Reverse method](#reverse-method)
@@ -94,7 +94,7 @@ alias uv_cached="grep -h '^version_info' ~/.cache/uv/environments-v2/*/*/pyvenv.
 
 # [scp](#scp)
 
-## [Copy folder + sub-folders](#copy-folder-sub-folders)
+## [Copy folder and sub-folders](#copy-folder-and-sub-folders)
 
 * Copy folder with all sub-folders to another machine
 
