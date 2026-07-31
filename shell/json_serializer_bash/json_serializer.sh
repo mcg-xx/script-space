@@ -75,14 +75,22 @@ _jv-json-encode-string() {
 _jv-encode-variable() {
 	local _jv_name=$1
 	local -n _jv_ref=$_jv_name
+	local _jv_attrs=${_jv_ref@a}
 
-	case "${_jv_ref@a}" in
+	case "$_jv_attrs" in
 		*a*) # process indexed array
 			echo -n '['
 			local _jv_value _jv_i=0
 			for _jv_value in "${_jv_ref[@]}"; do
 				((_jv_i++))
-				_jv-json-encode-string "$_jv_value"
+
+				# check member type
+				if [[ $_jv_attrs == *i* ]]; then
+					printf '%d' "$_jv_value"
+				else
+					_jv-json-encode-string "$_jv_value"
+				fi
+
 				if ((_jv_i < ${#_jv_ref[@]})); then
 					echo -n ', '
 				fi
@@ -99,7 +107,12 @@ _jv-encode-variable() {
 
 				_jv-json-encode-string "$_jv_key"
 				echo -n ': '
-				_jv-json-encode-string "$_jv_value"
+
+				if [[ $_jv_attrs == *i* ]]; then
+					printf '%d' "$_jv_value"
+				else
+					_jv-json-encode-string "$_jv_value"
+				fi
 
 				if ((_jv_i < ${#_jv_ref[@]})); then
 					echo -n ', '
@@ -158,7 +171,7 @@ jsonvar() {
 		for _jv_key in "${_jv_variables[@]}"; do
 			# warn the user if they gave us an internal name
 			if [[ $_jv_key == _jv_* ]]; then
-				echo "[error] ignoring internal variable '$_jv_key'" >&2
+				echo "[error] invalid internal variable '$_jv_key'" >&2
 				_jv_error='true'
 			fi
 
@@ -216,10 +229,19 @@ jsonvar() {
 	$_jv_value || echo '}'
 }
 
+_jv-complete() {
+	COMPREPLY=(
+		# add all variables
+		$(compgen -v -- "${COMP_WORDS[COMP_CWORD]}")
+
+		# add the individual flags
+		$(compgen -W '-a -e -v -h' -- "${COMP_WORDS[COMP_CWORD]}")
+	)
+}
+
 if ( return 0 &>/dev/null ); then
 	# we are being sourced
-	# TODO: add completions?
-	true
+	complete -F _jv-complete jsonvar
 else
 	# we are being executed directly
 	declare -a test_indexed=(a b c)
@@ -227,6 +249,9 @@ else
 	declare -A test_assoc=([a]=1 [b]=2 [c]=3)
 	declare -i test_int=67
 	declare -- test_string='hello world'
+
+	declare -ai test_indexed_ints=(0 1 2 0xff foo bar baz)
+	declare -Ai test_assoc_ints=([foo]=0 [bar]=1 [baz]=0xff [bat]=foo)
 
 	jsonvar "$@"
 fi
