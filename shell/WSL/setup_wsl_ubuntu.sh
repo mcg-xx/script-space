@@ -1,27 +1,10 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 ######
-# 1. Adds the alias "wsl_shutdown"
+# 1. Optional: Disables Windows path
 # 2. Renames the hostname of the WSL machine
+# 3. Reboots the WSL machine
 ######
-
-# Path to .bashrc
-BASHRC_PATH="$HOME/.bashrc"
-
-# Alias definition
-ALIAS="alias wsl_shutdown='wsl.exe --terminate $(echo $WSL_DISTRO_NAME)'"
-
-# Check if the alias already exists in .bashrc
-if ! grep -Fxq "$ALIAS" "$BASHRC_PATH"; then
-    echo "$ALIAS" >> "$BASHRC_PATH"
-    echo "Alias 'wsl_shutdown' has been added to .bashrc."
-else
-    echo "Alias 'wsl_shutdown' already exists in .bashrc."
-fi
-
-# Reload .bashrc
-source "$BASHRC_PATH"
-echo ".bashrc has been reloaded."
 
 # Path to /etc/wsl.conf
 WSL_CONF_PATH="/etc/wsl.conf"
@@ -30,6 +13,30 @@ WSL_CONF_PATH="/etc/wsl.conf"
 if [ ! -f "$WSL_CONF_PATH" ]; then
     echo "wsl.conf does not exist. Creating file..."
     sudo touch "$WSL_CONF_PATH"
+fi
+
+# Ask user whether Windows PATH should be removed
+read -p "Do you want to disable the Windows PATH integration (appendWindowsPath = false)? (y/n): " disable_windows_path
+
+if [[ "$disable_windows_path" == "y" || "$disable_windows_path" == "Y" ]]; then
+
+    # Check if the [interop] section exists
+    if grep -q "^\[interop\]" "$WSL_CONF_PATH"; then
+        echo "[interop] section found."
+    else
+        echo -e "\n[interop]" | sudo tee -a "$WSL_CONF_PATH" > /dev/null
+    fi
+
+    # Replace or append appendWindowsPath
+    if grep -q -E "^\s*appendWindowsPath\s*=" "$WSL_CONF_PATH"; then
+        sudo sed -i "s/^\s*appendWindowsPath\s*=.*/appendWindowsPath = false/" "$WSL_CONF_PATH"
+    else
+        echo "appendWindowsPath = false" | sudo tee -a "$WSL_CONF_PATH" > /dev/null
+    fi
+
+    WINDOWS_PATH_DISABLED=true
+else
+    WINDOWS_PATH_DISABLED=false
 fi
 
 # Check if the [network] section exists
@@ -95,6 +102,6 @@ if [[ "$change_generateHosts" == "y" || "$change_generateHosts" == "Y" ]]; then
     echo "generateHosts has been set to '$new_generateHosts'."
 fi
 
-# Shut down WSL instance to apply changes
-echo "Shutting down WSL instance..."
-wsl.exe --terminate $(echo $WSL_DISTRO_NAME)
+# Reboot WSL instance for changes to take effect
+echo "Rebooting WSL instance..."
+sudo reboot now
