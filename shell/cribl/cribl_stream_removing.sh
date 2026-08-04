@@ -17,26 +17,62 @@ set -euo pipefail
 
 if (( EUID != 0 )); then
     echo "Run as root:"
-    echo "    sudo $0 <CRIBL_HOME> <CRIBL_PORT>"
-    echo "Example:"
-    echo "    sudo $0 /opt/cribl/ 9000"
+    echo "    sudo $0 [default|<CRIBL_HOME> <CRIBL_PORT>]"
+    echo "Examples:"
+    echo "    sudo $0 default"
+    echo "    sudo $0 /opt/cribl/ 9252"
     exit 1
 fi
+
+########################################
+# Defaults
+########################################
+
+DEFAULT_CRIBL_HOME="/opt/cribl"
+DEFAULT_CRIBL_PORT="9000"
 
 ########################################
 # Arguments
 ########################################
 
-if (( $# != 2 )); then
-    echo "Usage:"
-    echo "    sudo $0 <CRIBL_HOME> <CRIBL_PORT>"
-    echo "Example:"
-    echo "    sudo $0 /opt/cribl/ 9000"
-    exit 1
-fi
+case "${1:-}" in
+    default)
+        if (( $# != 1 )); then
+            echo "Usage:"
+            echo "    sudo $0 [default|<CRIBL_HOME> <CRIBL_PORT>]"
+            echo "Examples:"
+            echo "    sudo $0 default (/opt/cribl/ 9000)"
+            echo "    sudo $0 /opt/cribl/ 9252"
+            exit 1
+        fi
 
-CRIBL_HOME="${1%/}"
-CRIBL_PORT="$2"
+        CRIBL_HOME="$DEFAULT_CRIBL_HOME"
+        CRIBL_PORT="$DEFAULT_CRIBL_PORT"
+        ;;
+
+    "")
+        echo "Usage:"
+        echo "    sudo $0 [default|<CRIBL_HOME> <CRIBL_PORT>]"
+        echo "Examples:"
+        echo "    sudo $0 default (/opt/cribl/ 9000)"
+        echo "    sudo $0 /opt/cribl/ 9252"
+        exit 1
+        ;;
+
+    *)
+        if (( $# != 2 )); then
+            echo "Usage:"
+            echo "    sudo $0 [default|<CRIBL_HOME> <CRIBL_PORT>]"
+            echo "Examples:"
+            echo "    sudo $0 default (/opt/cribl/ 9000)"
+            echo "    sudo $0 /opt/cribl/ 9252"
+            exit 1
+        fi
+
+        CRIBL_HOME="${1%/}"
+        CRIBL_PORT="$2"
+        ;;
+esac
 
 ########################################
 # Verify installation
