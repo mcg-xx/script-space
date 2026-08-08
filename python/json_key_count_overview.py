@@ -57,11 +57,7 @@ def stream_keys_with_ijson(file_path):
             percent = int((f.tell() / total_size) * 100)
 
             if percent != last_percent:
-                print(
-                    f"\rProgress: {percent}%",
-                    end="",
-                    flush=True
-                )
+                print(f"\rProgress: {percent}%",end="",flush=True)
                 last_percent = percent
 
             if event == "map_key":
@@ -90,10 +86,7 @@ def stream_keys_with_ijson(file_path):
 
                         level = prefix.count(".") + 1
 
-                        yield from traverse_json(
-                            parsed,
-                            level
-                        )
+                        yield from traverse_json(parsed,level)
 
                     except (json.JSONDecodeError, TypeError):
                         pass
@@ -181,11 +174,7 @@ def load_and_process_standard(file_path):
 
             percent = int((processed / file_size) * 100)
 
-            print(
-                f"\rReading Progress: {percent}%",
-                end="",
-                flush=True
-            )
+            print(f"\rReading Progress: {percent}%",end="",flush=True)
 
     print("\nParsing JSON...")
 
@@ -280,14 +269,9 @@ def main():
 
         for key in sorted(summary):
 
-            total = sum(
-                v["count"]
-                for v in summary[key].values()
-            )
+            total = sum(v["count"] for v in summary[key].values())
 
-            out.write(
-                f"{key} → Total: {total}\n"
-            )
+            out.write(f"{key} → Total: {total}\n")
 
             for level in sorted(summary[key]):
 
