@@ -1,5 +1,5 @@
-# Used dataset: https://swimlane-pyattck.s3.us-west-2.amazonaws.com/generated_attck_data.json
-# TODO: Remove/Ignore parsing from \n, etc.
+# Used dataset for testing: https://swimlane-pyattck.s3.us-west-2.amazonaws.com/generated_attck_data.json
+
 import sys
 import os
 import json
@@ -13,38 +13,91 @@ except ImportError:
     HAS_IJSON = False
 
 
+def preserve_raw_string(value):
+    """
+    Preserve the string content without stripping whitespace.
+
+    Control characters such as:
+        \\n
+        \\r
+        \\t
+
+    are converted back to their escaped representation for output.
+
+    Example:
+        Python string:  hello\\nworld
+        Output string: hello\\nworld
+    """
+    if not isinstance(value, str):
+        return value
+
+    return (
+        value
+        .replace("\\", "\\\\")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("\t", "\\t")
+    )
+
+
 def stream_keys_with_ijson(file_path):
     """
     Streaming version using ijson (memory efficient).
-    Yields (key, level)
+
+    Yields:
+        (key, level, path)
     """
     total_size = os.path.getsize(file_path)
     last_percent = -1
 
-    with open(file_path, 'rb') as f:
+    with open(file_path, "rb") as f:
         parser = ijson.parse(f)
 
         for prefix, event, value in parser:
             percent = int((f.tell() / total_size) * 100)
 
             if percent != last_percent:
-                print(f"\rProgress: {percent}%", end="", flush=True)
+                print(
+                    f"\rProgress: {percent}%",
+                    end="",
+                    flush=True
+                )
                 last_percent = percent
 
             if event == "map_key":
-                level = prefix.count('.') + 1
-                yield value, level
+                level = prefix.count(".") + 1
+
+                # ijson does not give us the same path structure as
+                # traverse_json(), so construct a simple path here.
+                path = [("root", None), (value, "JSON")]
+
+                yield value, level, path
 
             elif event == "string":
-                s = value.strip()
+                # IMPORTANT:
+                # Do NOT use .strip().
+                #
+                # We need the original string unchanged.
+                s = value
 
-                if s.startswith("{") or s.startswith("["):
+                # Only inspect the string after removing whitespace
+                # temporarily. The original value itself is untouched.
+                test_value = s.lstrip()
+
+                if test_value.startswith("{") or test_value.startswith("["):
                     try:
                         parsed = json.loads(s)
-                        level = prefix.count('.') + 1
-                        yield from traverse_json(parsed, level)
+
+                        level = prefix.count(".") + 1
+
+                        yield from traverse_json(
+                            parsed,
+                            level
+                        )
+
                     except (json.JSONDecodeError, TypeError):
                         pass
+
 
 def traverse_json(obj, level=1, path=None, current_kind="JSON"):
     if path is None:
@@ -53,6 +106,7 @@ def traverse_json(obj, level=1, path=None, current_kind="JSON"):
     if isinstance(obj, dict):
         for key, value in obj.items():
 
+            # DO NOT strip or modify key.
             key_path = path + [(key, current_kind)]
 
             yield key, level, key_path
@@ -74,11 +128,12 @@ def traverse_json(obj, level=1, path=None, current_kind="JSON"):
             )
 
     elif isinstance(obj, str):
-        s = obj.strip()
 
-        if s.startswith("{") or s.startswith("["):
+        test_value = obj.lstrip()
+
+        if test_value.startswith("{") or test_value.startswith("["):
             try:
-                parsed = json.loads(s)
+                parsed = json.loads(obj)
 
                 if isinstance(parsed, (dict, list)):
                     yield from traverse_json(
@@ -97,11 +152,11 @@ def format_path(path):
 
     for i, (name, kind) in enumerate(path):
         if i == 0:
-            parts.append(name)
+            parts.append(str(name))
         elif kind:
-            parts.append(f"{name} ({kind})")
+            parts.append(f"{preserve_raw_string(str(name))} ({kind})")
         else:
-            parts.append(name)
+            parts.append(preserve_raw_string(str(name)))
 
     return " => ".join(parts)
 
@@ -113,15 +168,24 @@ def load_and_process_standard(file_path):
     print("Reading file...")
 
     content = ""
+
     with open(file_path, "r", encoding="utf-8") as f:
         while True:
             chunk = f.read(1024 * 1024)
+
             if not chunk:
                 break
+
             content += chunk
             processed += len(chunk)
+
             percent = int((processed / file_size) * 100)
-            print(f"\rReading Progress: {percent}%", end="", flush=True)
+
+            print(
+                f"\rReading Progress: {percent}%",
+                end="",
+                flush=True
+            )
 
     print("\nParsing JSON...")
 
@@ -139,6 +203,7 @@ def load_and_process_standard(file_path):
 
         start = max(e.pos - 80, 0)
         end = min(e.pos + 80, len(content))
+
         snippet = content[start:end]
         pointer_position = e.pos - start
 
@@ -153,8 +218,11 @@ def load_and_process_standard(file_path):
     total_keys = len(all_keys)
 
     for idx, (key, level, path) in enumerate(all_keys, 1):
+
         percent = int((idx / total_keys) * 100)
-        print(f"\rProcessing: {percent}%", end="", flush=True)
+
+        print(f"\rProcessing: {percent}%",end="",flush=True)
+
         yield key, level, path
 
 
@@ -171,27 +239,39 @@ def main():
     if HAS_IJSON:
         print("Using streaming mode (ijson detected)\n")
         generator = stream_keys_with_ijson(input_file)
+
     else:
         print("ijson not found — using standard json mode\n")
         generator = load_and_process_standard(input_file)
 
     # Counters
-    key_counter = defaultdict(int)  # (level, key) -> count
-    summary = defaultdict(lambda: defaultdict(lambda: {
-        "count": 0,
-        "paths": defaultdict(int)
-    }))
+    key_counter = defaultdict(int)
+
+    summary = defaultdict(
+        lambda: defaultdict(
+            lambda: {
+                "count": 0,
+                "paths": defaultdict(int)
+            }
+        )
+    )
 
     with open(output_file, "w", encoding="utf-8") as out:
+
         for key, level, path in generator:
 
-            key_counter[(level, key)] += 1
+            # Preserve the key exactly as it is.
+            raw_key = preserve_raw_string(str(key))
 
-            summary[key][level]["count"] += 1
-            summary[key][level]["paths"][format_path(path)] += 1
+            key_counter[(level, raw_key)] += 1
 
-            count = key_counter[(level, key)]
-            out.write(f"Level {level}: {key}-{count}\n")
+            summary[raw_key][level]["count"] += 1
+
+            summary[raw_key][level]["paths"][format_path(path)] += 1
+
+            count = key_counter[(level, raw_key)]
+
+            out.write(f"Level {level}: {raw_key}-{count}\n")
 
         # Summary Section
         out.write("\n" + "=" * 60 + "\n")
@@ -200,15 +280,23 @@ def main():
 
         for key in sorted(summary):
 
-            total = sum(v["count"] for v in summary[key].values())
-            out.write(f"{key} → Total: {total}\n")
+            total = sum(
+                v["count"]
+                for v in summary[key].values()
+            )
+
+            out.write(
+                f"{key} → Total: {total}\n"
+            )
 
             for level in sorted(summary[key]):
+
                 info = summary[key][level]
 
                 for path, count in sorted(info["paths"].items()):
                     out.write(
-                        f"    Level {level}: {count} ({path})\n"
+                        f"    Level {level}: "
+                        f"{count} ({path})\n"
                     )
 
             out.write("\n")
