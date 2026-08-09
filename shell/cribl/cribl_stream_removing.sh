@@ -19,7 +19,7 @@ if (( EUID != 0 )); then
     echo "Run as root:"
     echo "    sudo $0 [default|<CRIBL_HOME> <CRIBL_PORT>]"
     echo "Examples:"
-    echo "    sudo $0 default"
+    echo "    sudo $0 default (/opt/cribl/ 9000)"
     echo "    sudo $0 /opt/cribl/ 9252"
     exit 1
 fi
