@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+###########
 # Will install cribl at /opt and assumes that it is installed there (For checks in the script later)
+###########
 
 # Check if script is executed with root permissions
 if [[ $EUID -ne 0 ]]; then
@@ -10,7 +12,7 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 # Check dependencies
-for cmd in curl tar systemctl; do
+for cmd in curl tar systemctl sha256sum mktemp; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Missing dependency: $cmd" >&2; exit 1; }
 done
 
@@ -27,20 +29,45 @@ if [[ -x /opt/cribl/bin/cribl ]]; then
   /opt/cribl/bin/cribl stop || true
 fi
 
-# Download latest version of cribl and extract it
-URL="$(curl -s https://cdn.cribl.io/dl/latest-x64)"
-curl -Lso - "$URL" | tar zxvf -
+# Download latest version of cribl and its sha256 checksum
+URL="$(curl -fsSL https://cdn.cribl.io/dl/latest-x64)"
 if [[ -z "${URL}" ]]; then
   echo "Failed to resolve download URL" >&2
   exit 1
 fi
-## Unsecure variant:
-# URL="$(curl -sk https://cdn.cribl.io/dl/latest)"
-# if [[ -z "${URL}" ]]; then
-#   echo "Failed to resolve download URL" >&2
-#   exit 1
-# fi
-# curl -Lsk "$URL" | tar zxvf -
+
+# Defining variables
+ARCHIVE="$(mktemp -p /tmp cribl.XXXXXX.tar.gz)"
+CHECKSUM_FILE="${ARCHIVE}.sha256"
+
+
+# Automatic cleanup, regardless of whether the script succeeds or fails
+cleanup() {
+  rm -f "$ARCHIVE" "$CHECKSUM_FILE"
+}
+trap cleanup EXIT
+
+# Downloading Cribl & SHA256 checksum
+echo "Writing Cribl temporarily into temp folder"
+curl -fsSL -o "$ARCHIVE" "$URL"
+echo "Downloading SHA 256 checksum"
+curl -fsSL -o "$CHECKSUM_FILE" "${URL}.sha256"
+
+# Comparing SHA 256 checksum of the file and Cribl
+echo "Comparing SHA256 checksums :)"
+expected_hash="$(cut -d' ' -f1 "$CHECKSUM_FILE")"
+actual_hash="$(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
+
+if [[ "$expected_hash" != "$actual_hash" ]]; then
+    echo "ERROR: SHA256 verification failed." >&2
+    exit 1
+fi
+
+echo "SHA256 checksums are the same"
+
+
+# Extract after successful verification
+tar -xzf "$ARCHIVE" -C /opt
 
 # Change ownership to cribl user
 chown -R cribl:cribl /opt/cribl
