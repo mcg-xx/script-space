@@ -63,9 +63,6 @@ Donate as much or little money as you like, of course. I have some UK charities 
   * [Process Monitor](#process-monitor)
   * [Hash Check Malware](#hash-check-malware)
   * [Decoding Powershell](#decoding-powershell)
-- [SOC](#SOC)
-  * [Sigma Converter](#sigma-converter)
-  * [SOC Prime](#soc-prime)
 - [Honeypots](#honeypots)
   * [Basic Honeypots](#basic-honeypots) 
 - [Network Traffic](#network-traffic)
@@ -3221,7 +3218,7 @@ Show user logins and outs auditreduce -c lo /var/audit/* | praudit
 
 ![image](https://user-images.githubusercontent.com/44196051/170065772-cea5403b-f402-4d5a-bd04-99d4b6feb80a.png)
 
-What happened between two dates: auditreduce /var/audit/* -a 20220401 -b 20220501 | praudit 
+What happened between two dates: auditreduce /var/audit/* -a 20220401 -b 20220501 | praudit 
 
 ## Unified Logs
 General log search and stream: `log show` and `log stream`
@@ -4057,36 +4054,7 @@ Then we can string the evil.exe, and we can see that it includes a bad IP, confi
 
 <img width="653" alt="Screenshot 2022-01-18 at 13 45 52" src="https://user-images.githubusercontent.com/44196051/149949086-888afd9b-8de6-415c-949c-c8ffbb78d0b4.png">
 
-
-
-# SOC
-
-## Sigma Converter
-
-The TL;DR of [Sigma](https://github.com/SigmaHQ/sigma) is that it's awesome. I won't go into detail on what Sigma is, but I will tell you about an awesome tool that lets you convert sigma rules into whatever syntax your SOC uses: [Uncoder](https://uncoder.io/) 
-
-You can convert ONE standard Sigma rule into a range of other search syntax languages automatically
-![image](https://user-images.githubusercontent.com/44196051/120665902-16ab8a00-c484-11eb-992d-621decf78a0c.png)
-
-### Uncoder Example: Colbalt Strike
-
-Here, we can see that a sigma rule for CS process injection is automtically converted from a standard sigma rule into a *Kibana Saved Search*
-
-![image](https://user-images.githubusercontent.com/44196051/120666031-2a56f080-c484-11eb-907c-dad340bade0f.png)
-
----
-
-## SOC Prime
-
-[SOC Prime](https://tdm.socprime.com/) is a market place of Sigma rules for the latest and greatest exploits and vulnerabilities
-
-![image](https://user-images.githubusercontent.com/44196051/120675327-def51000-c48c-11eb-8dcf-a07b98288661.png)
-
-You can pick a rule here, and convert it there and then for the search langauge you use in your SOC
-
-![image](https://user-images.githubusercontent.com/44196051/120675130-b66d1600-c48c-11eb-9377-27098fce2283.png)
-
----
+----
 
 # Honeypots
 
@@ -5301,6 +5269,7 @@ If you're interested in digital forensics, there are some immediate authoritive 
   + [Browser History](#browser-history)
   + [Which logs to pull in an incident](#Which-logs-to-pull-in-an-incident)
   + [USBs](#USBs)
+  + [XXD Usage](#XXD-Usage)
 
   </details>
 
@@ -6139,161 +6108,253 @@ There are some other logs that you’ll pull on if the context is appropiate
 
 * Where a threat actor runs something like `netsh advfirewall firewall add rule name="allow RemoteDesktop" dir=in protocol=TCP localport=3389 action=allow`, this log records this.
 
+##### DHCP
+Grabbing the Windows DHCP logs is a pro-gamer move. Typically on the DC `C:\\Windows\\System32\\dhcp\\`
+
+You wanna grab `DhcpSrvLog-*.log` files. These rotate weekly by weekday name and overwrite in place.
+
+Also collect `dhcp.mdb` in this directory
+
+Will contain MAC addresses, as well as internal IPv4s. Example extract:
+
+```
+10,08/07/26,00:51:45,Assign,192.168.42.134,WIN-QNPLU7IC45K.<domain>.Local,00155D2A1F06,...,MSFT 5.0
+```
 
 ### Security Products Logs
 Sometimes, it’s helpful to go and pull other Security Solutions' logs and files.
 
 Much of the below is taken from [Velociraptor's implementation of KAPE](https://github.com/Velocidex/velociraptor/blob/master/artifacts/definitions/Windows/KapeFiles/Targets.yaml)
+### Bitdefender
 
-Bitdefender:
+**Paths**
 
-```
-C:\ProgramData\Bitdefender\Endpoint Security\Logs\
+* `C:\ProgramData\Bitdefender\Endpoint Security\Logs\`
+* `C:\ProgramData\Bitdefender\Desktop\Profiles\Logs\`
+* `C:\Program Files*\Bitdefender*\*\*.db`
+* `C:\Program Files\Bitdefender\Endpoint Security\Logs\system\*\*.xml`
+* `C:\ProgramData\Bitdefender\Endpoint Security\Logs\Firewall\*.txt`
+* `C:\ProgramData\ManagedAntivirus`
 
-C:\ProgramData\Bitdefender\Desktop\Profiles\Logs\
+**Assessment:** Provides good general context. A solid all-rounder.
 
-C:\Program Files*\Bitdefender*\*\.db
+### Carbon Black
 
-C:\Program Files\Bitdefender\Endpoint Security\Logs\system\*\*.xml
+**Paths**
 
-C:\ProgramData\Bitdefender\Endpoint Security\Logs\Firewall\*.txt
-```
+* `C:\ProgramData\CarbonBlack\Logs\*.log`
+* `C:\ProgramData\CarbonBlack\Logs\AmsiEvents.log`
 
-Carbon Black
+**Assessment:** `AmsiEvents.log` gives the PowerShell detail behind an AMSI alert, which is genuinely useful in an investigation.
 
-```
-C:\ProgramData\CarbonBlack\Logs\*.log
+### Cisco AMP
 
-C:\ProgramData\CarbonBlack\Logs\AmsiEvents.log 
-```
+**Paths**
 
-Cisco AMP
+* `C:\Program Files\Cisco\AMP\*.db`
 
-```
-C:\Program Files\Cisco\AMP\*.db
-```
+**Assessment:** Wonderful database to read, with a tonne of security value. Some `.etl` data is also present but is diagnostic only.
 
-Cylance / Blackberry
-```
-C:\ProgramData\Cylance\Desktop
+### CrowdStrike Falcon
 
-C:\Program Files\Cylance\Desktop\log\* log
+**Paths**
 
-C:\ProgramData\Cylance\Desktop\chp.db 
+* `C:\Windows\System32\winevt\Logs\`
 
-C:\ProgramData\Cylance\Optics\Log
-```
+**Assessment:** Tried hard, but only diagnostic information could be found on disk.
 
-Elastic Endpoint Security
-```
-C:\program files \elastic\endpoint\state\log
-```
+### Cybereason
 
-ESET: Parser available at https://github.com/laciKE/EsetLogParser
+**Paths**
 
-```
-C:\ProgramData\ESET\ESET NOD32 Antivirus\Logs\
-```
-FireEye Endpoint Security
+* `C:\ProgramData\crs1\*.txt`
+* `C:\ProgramData\crs1\Logs`
 
-Databases were encrypted, so can’t be accessed easily. From Fireeye documentation, you can get logs via command ‘xagt -g example_log.txt’. 
-```
-C:\ProgramData\FireEye\xagt\*.db
-```
+**Assessment:** Tried hard to find value, but only material pertaining to diagnostics could be found.
 
-F-Secure
+### Cylance / BlackBerry
 
-```
-C:\Users\*\AppData\Local\F-Secure\Log\*\*.log
+**Paths**
 
-C:\ProgramData\F-Secure\Antivirus\ScheduledScanReports\
+* `C:\ProgramData\Cylance\Desktop`
+* `C:\Program Files\Cylance\Desktop\log\*.log`
+* `C:\ProgramData\Cylance\Desktop\chp.db`
+* `C:\ProgramData\Cylance\Optics\Log`
 
-C:\ProgramData\F-Secure\EventHistory\event
+**Assessment:** Nice and easy to read. `chp.db` can be read with `sqlite3`, selecting the `Quarantine` table.
+
+```bash
+sqlite3 "chp.db" "SELECT * FROM Quarantine;"
 ```
 
-Kaspersky
- 
-```
-C:\Windows\system32\winevt\logs
-```
+### Datto AV / Infocyte
 
+**Paths**
 
-Malware Bytes
+* `C:\ProgramData\DattoAV\Endpoint Protection SDK`
+* `C:\ProgramData\DattoAV\Endpoint Protection SDK\logs\*.log`
+* `C:\ProgramData\DattoAV\Endpoint Protection SDK\quarantine`
 
-```
-C:\ProgramData\Malwarebytes\Malwarebytes Anti-Malware\Logs\mbam-log-*.xml
+### Deep Instinct
 
-C:\PogramData\Malwarebytes\MBAMService\logs\mbamservice.log
+**Paths**
 
-C:\Users\*\AppData\Roaming\Malwarebytes\Malwarebytes Anti-Malware\Logs\
+* `C:\ProgramData\DeepInstinct\Logs\*.etl`
 
-C:\ProgramData\Malwarebytes\MBAMService\ScanResults\
-```
+**Assessment:** Other than esoteric diagnostics, nothing of security value was found.
 
-McAfee
+### Elastic Endpoint Security
 
-```
-C:\ProgramData\McAfee\Endpoint Security\Logs\*.log
+**Paths**
 
-C:\ProgramData\McAfee\Endpoint Security\Logs_Old\*
+* `C:\Program Files\Elastic\Endpoint\state\log`
 
-C:\ProgramData\Mcafee\VirusScan\*
+**Assessment:** One big log, and it includes great security insight.
 
-C:\ProgramData\McAfee\VirusScan\Quarantine\quarantine\*.db
+### ESET
 
-C:\ProgramData\McAfee\DesktopProtection\*.txt
-```
+**Paths**
 
-Palo Alto Networks XDR
+* `C:\ProgramData\ESET\ESET Security\Logs\virlog.dat`
+* `C:\ProgramData\ESET\ESET NOD32 Antivirus\Logs\` (older or consumer installs)
 
-```
-C:\ProgramData\Cyvera\Logs\*.log
-```
+**Assessment:** The virus log requires a parser, but once the data is out it is good, detailed stuff. Parser: [EsetLogParser](hxxps://github.com/laciKE/EsetLogParser), a Python script for parsing the ESET (NOD32) `virlog.dat` file.
 
-Sentinel One:
+### FireEye Endpoint Security
 
-```
-C:\programdata\sentinel\logs\*.log, *.txt
+**Paths**
 
-C:\windows\System32\winevt\Logs\SentinelOne*.evtx
+* `C:\ProgramData\FireEye\xagt\*.db`
 
-C:\ProgramData\Sentinel\Quarantine
+**Assessment:** The databases are encrypted, so they cannot be accessed easily. FireEye documentation states logs can be produced with the command below, but that requires an interactive machine.
+
+```bash
+xagt -g example_log.txt
 ```
 
-Sophos: 
+### F-Secure
 
-```
-C:\ProgramData\Sophos\Sophos Anti-Virus\logs\*.txt.
+**Paths**
 
-C:\ProgramData\Sophos\Endpoint Defense\Logs\*.txt
-```
+* `C:\Users\*\AppData\Local\F-Secure\Log\*\*.log`
+* `C:\ProgramData\F-Secure\Antivirus\ScheduledScanReports\`
+* `C:\ProgramData\F-Secure\EventHistory\event`
 
-Symanetic
+**Assessment:** Straightforward to read with good security value, but there are a lot of diagnostic logs to wade through.
 
-```
-C:\ProgramData\Symantec\Symantec Endpoint Protection\*\Data\Logs\
+### Kaspersky
 
-C:\Users\*\AppData\Local\Symantec\Symantec Endpoint Protection\Logs\
+**Paths**
 
-C:\Windows\System32\winevt\logs\Symantec Endpoint Protection Client.evtx
+* `C:\Windows\System32\winevt\Logs\`
 
-C:\ ProgramData\Symantec\Symantec Endpoint Protection\*\Data\Quarantine\
+**Assessment:** The EVTX data has great security value, in a similar format to Defender's.
 
-```
+### Malwarebytes
 
-Trend Micro
+**Paths**
 
-```
-C:\ProgramData\Trend Micro\
+* `C:\ProgramData\Malwarebytes\Malwarebytes Anti-Malware\Logs\mbam-log-*.xml`
+* `C:\ProgramData\Malwarebytes\MBAMService\logs\mbamservice.log`
+* `C:\Users\*\AppData\Roaming\Malwarebytes\Malwarebytes Anti-Malware\Logs\`
+* `C:\ProgramData\Malwarebytes\MBAMService\ScanResults\`
 
-C:\Program Files*\Trend Micro\Security Agent\Report\*.log,
+**Assessment:** More than enough data to work with, but you have to bounce between multiple log sources to piece information together.
 
-C:\Program Files*\Trend Micro\Security Agent\ConnLog\*.log
-```
+### McAfee
 
-Webroot:
+**Paths**
 
-`C:\ProgramData\WRData\WRLog.log`
+* `C:\ProgramData\McAfee\Endpoint Security\Logs\*.log`
+* `C:\ProgramData\McAfee\Endpoint Security\Logs_Old\*`
+* `C:\ProgramData\McAfee\VirusScan\*`
+* `C:\ProgramData\McAfee\VirusScan\Quarantine\quarantine\*.db`
+* `C:\ProgramData\McAfee\DesktopProtection\*.txt`
+
+**Assessment:** Great data. A bit inconsistent across products, but forgivable given the transparency and security value in the logs.
+
+### Palo Alto Networks XDR
+
+**Paths**
+
+* `C:\ProgramData\Cyvera\Logs\*.log`
+
+**Assessment:** Great security value across the various logs, and easy to read.
+
+### SentinelOne
+
+**Paths**
+
+* `C:\ProgramData\Sentinel\Logs\*.log`
+* `C:\ProgramData\Sentinel\Logs\*.txt`
+* `C:\Windows\System32\winevt\Logs\SentinelOne%4Operational.evtx`
+* `C:\ProgramData\Sentinel\Quarantine`
+
+**Assessment:** Sometimes there is security data in the EVTX. The `.binlog` files resisted every parsing attempt, so pointers welcome.
+
+### Sophos
+
+**Paths**
+
+* `C:\ProgramData\Sophos\Sophos Anti-Virus\logs\*.txt`
+* `C:\ProgramData\Sophos\Endpoint Defense\Logs\*.txt`
+
+**Assessment:** Great logs. Verbose, granular and full of security value. Application logs can be parsed by Chainsaw.
+
+### Symantec
+
+**Paths**
+
+* `C:\ProgramData\Symantec\Symantec Endpoint Protection\*\Data\Logs\`
+* `C:\Users\*\AppData\Local\Symantec\Symantec Endpoint Protection\Logs\`
+* `C:\Windows\System32\winevt\Logs\Symantec Endpoint Protection Client.evtx`
+* `C:\ProgramData\Symantec\Symantec Endpoint Protection\*\Data\Quarantine\`
+
+**Assessment:** All the logs are good, with a mixture of diagnostic and security value.
+
+### ThreatLocker
+
+**Paths**
+
+* `C:\Program Files\ThreatLocker\log.txt`
+
+### Trend Micro
+
+**Paths**
+
+* `C:\ProgramData\Trend Micro\`
+* `C:\Program Files (x86)\Trend Micro\Client Server Security Agent\`
+* `C:\Program Files*\Trend Micro\Security Agent\Report\*.log`
+* `C:\Program Files*\Trend Micro\Security Agent\ConnLog\*.log`
+
+**Assessment:** Transparent, well laid out, with good security value.
+
+### VIPRE
+
+**Paths**
+
+* `C:\ProgramData\VIPRE Business Agent\Quarantine`
+* `C:\ProgramData\VIPRE Business Agent\History`
+* `C:\ProgramData\VIPRE Business Agent\Logs`
+
+**Assessment:** Laid out well in XML and CSV format, with good security data to be gathered.
+
+### Webroot
+
+**Paths**
+
+* `C:\ProgramData\WRData\WRLog.log`
+
+**Assessment:** Good security value and straightforward to read. There were some databases, but they appear to be encrypted.
+
+### Windows Defender
+
+**Paths**
+
+* `C:\Windows\System32\winevt\Logs\Microsoft-Windows-Windows Defender%4Operational.evtx`
+
+**Assessment:** Defender is a good standard. It gives the trigger time, the offending file, the parent process, and it snitches on the user account responsible. The categorisation near the top is hit and miss, and AMSI alerts are close to useless: they will not tell you which PowerShell was malicious, so you end up pulling the PowerShell Operational log anyway.
+
 
 ### Other Microsoft logs
 
@@ -6392,356 +6453,507 @@ C:\Program Files\Microsoft\Exchange Server\V15\FrontEnd\HttpProxy\owa\auth\*\*\
 C:\Program Files\Microsoft\Exchange Server\*\TransportRoles\Logs\*\*.log
 ```
  
-### Remote Management Logs
-Amelia Casley and Christopher 'Dope' Rodipe were the masterminds behind curating this list
+## Remote Management Logs
+### Action1
 
-#### Action1
 **Files and Registry Keys**
-* `C:\Windows\Action1\Logs\Action1_log_[date-time].log` — History, Errors, System Notifications, Incoming and Outgoing Connections.
+
+* `C:\Windows\Action1\Logs\Action1_log_[date-time].log` — History, errors, system notifications, incoming and outgoing connections.
   * **Timestamp Format:** YYMMDD HH:MM:SS
   * **Timezone:** UTC
   * `[REMOTE_SESSION_CONNECT]` — Remote session established.
-  * `[Session::Disconnect]` — Remote session closed (may include "closing relay socket").
-
-* **Loaded instance Deploy App:** Action1 used to deploy or install additional software.
-* **Session details:** `LogonTime` — `YYYY/MM/DD HH:MM:SS` in UTC showing logon time and username of threat actor.
-* `C:\Windows\Action1\action1_remote.exe` — File path for execution of remote control session.
+  * `[Session::Disconnect]` — Remote session closed (may also include "closing relay socket").
+  * `Loaded instance Deploy App:` — Action1 used to deploy or install additional software.
+  * `Session details: LogonTime` — YYYY/MM/DD HH:MM:SS in UTC, showing the logon time and username of the threat actor.
+* `C:\Windows\Action1\action1_remote.exe` — File path for execution of a remote control session.
 * `C:\Windows\Action1\action1_agent.exe` — Basic service binary.
 * `C:\Windows\Action1\package_downloads` — Staging location for file transfer.
 
-#### AmmyAdmin
+### AmmyAdmin
+
 **Files and Registry Keys**
+
 * `C:\ProgramData\AMMYY\access.log`
   * **Timestamp Format:** YYYYMMDD-HH:MM:SS.SSSSSS
-  * **Timezone:** Local Time
-  * `PASSED authorization remoteId=-` — Start of a remote session.
+  * **Timezone:** Local time
+  * `PASSED authorization remoteId=` — Start of a remote session.
   * `ENDED authorized session, bytes recv/send` — End of a remote session.
 
-#### AnyDesk
+### AnyDesk
+
 **Files and Registry Keys**
+
 * `C:\ProgramData\AnyDesk\*.trace`
-* `C:\ProgramData\AnyDesk\ad_svc.trace` — AnyDesk service logs
+  * `C:\ProgramData\AnyDesk\ad_svc.trace` — AnyDesk service logs.
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS.SSS
   * **Timezone:** UTC
-
 * `C:\Users\*\AppData\Roaming\AnyDesk\*.trace`
-* `C:\Users\*\AppData\Roaming\AnyDesk\ad.trace` — Shows incoming and outgoing connections.
+  * `C:\Users\*\AppData\Roaming\AnyDesk\ad.trace` — Shows incoming and outgoing connections.
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS.SSS
   * **Timezone:** UTC
-  * `anynet.any_socket - accepting from` (AnyDesk ID of remote machine)
-  * `anynet.any_socket - logged in from` (Global IP address of remote machine)
-  * `anynet.punch_connector - Spawning:` (Private IP address of remote machine)
-
+  * `anynet.any_socket - accepting from` — AnyDesk ID of the remote machine.
+  * `anynet.any_socket - logged in from` — Global IP address of the remote machine.
+  * `anynet.punch_connector - Spawning:` — Private IP address of the remote machine.
 * `C:\Users\*\Videos\AnyDesk\*.anydesk`
 * `C:\Users\*\AppData\Roaming\AnyDesk\connection_trace.txt`
 * `C:\ProgramData\AnyDesk\connection_trace.txt`
   * **Timestamp Format:** YYYY-MM-DD, HH:MM
   * **Timezone:** UTC
-  * Stores:
-    * Date/Time of Remote Access
-    * Authentication Type
-    * `User:` Accepted from client side (victim)
-    * `Passwd:` Password entered on the remote machine (threat actor)
-    * `Token:` Connected with a stored password
-
+  * Stores date/time of remote access and authentication type:
+    * `User:` — Accepted from the client side (victim).
+    * `Passwd:` — Password entered on the remote machine (threat actor).
+    * `Token:` — Connected with a stored password.
 * `C:\Windows\SysWOW64\config\systemprofile\AppData\Roaming\AnyDesk\*`
 
 **Event Logs**
-* Installation on victim machine — `System.evtx` (Event ID: 7045)
-* Password set via command line — `Security.evtx` (Event ID: 4688)
 
-#### Atera
+* Installation on victim machine — `System.evtx` (Event ID: 7045)
+* Password for remote access set via command line — `Security.evtx` (Event ID: 4688)
+
+### Atera
+
 **Files and Registry Keys**
+
 * `C:\Windows\Temp\AteraSetupLog.txt`
 * `C:\Program Files\ATERA Networks\AteraAgent\log.txt`
 * `C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt`
   * **Timestamp Format:** DD/MM/YYYY HH:MM:SS
-  * `Command:` Executed PowerShell command and date/time
-  * `ReadStreamOutputAndWrite Message:` Response of the command
-
-* Registry
-  * `HKLM\SOFTWARE\ATERA Networks\AlphaAgent` → `IntegratorLogin` (threat actor’s email) and `AccountID` (tenant account ID)
+  * `Command:` — Executed PowerShell command and date/time.
+  * `ReadStreamOutputAndWrite Message:` — Response of the command.
+* `HKLM\SOFTWARE\ATERA Networks\AlphaAgent`
+  * `IntegratorLogin` — Threat actor's email address.
+  * `AccountID` — Account ID of the threat actor's Atera tenant.
 
 **Event Logs**
-* MSI installation — `Application.evtx` (Event ID: 1033, 11707)
-* Service installation — `System.evtx` (Event ID: 7045)
-* File transfers may appear as base64 data — `Security.evtx` (Event ID: 4688)
 
-#### Bomgar / BeyondTrust
+* MSI installation on victim machine — `Application.evtx` (Event ID: 1033, 11707)
+* Service installation on victim machine — `System.evtx` (Event ID: 7045)
+* File transfers may appear as base64 encoded data — `Security.evtx` (Event ID: 4688)
+
+### Bomgar / BeyondTrust
+
 **Files and Registry Keys**
+
 * `C:\ProgramData\Bomgar-scc-(instance string)`
-* `C:\ProgramData\bomgar-scc-(instance string)\proxy-settings-cc.ini` — Proxy connection events
+* `C:\ProgramData\bomgar-scc-(instance string)\proxy-settings-cc.ini` — Provides proxy connection events.
 * `C:\ProgramData\bomgar-scc-(instance string)\settings.ini`
 
-#### Citrix GoToMyPC
-**Files and Registry Keys**
-* `HKU\<SID>\SOFTWARE\Citrix\GoToMyPc\FileTransfer\History` — Hostname of agents and transferred file locations
-* `HKLM\WOW6432Node\Citrix\GoToMyPc` — Configuration and registration email
-* `HKLM\WOW6432Node\Citrix\GoToMyPc\GuestInvite` — Guest invites sent
-* `C:\Users\AppData\Roaming\GoTo\Logs\goto.log` or `goto.old.log` — Search for `remoteControlPermission` to confirm remote control evidence
+### CentraStage
 
-### Chrome Remote 
-* `C:\\ProgramData\\Google\\Chrome Remote Desktop\host.json` config for remote desktop connection
-  * `host_owner` will give the offending email behind the connecton
-* Persistent Service called usually called `Chromoting` or at least has the Chrome Remote Desktop path
-
-#### ConnectWise / ScreenConnect
 **Files and Registry Keys**
+
+* `HKLM\Software\CentraStage` — Provides the configuration domain.
+
+### Chrome Remote Desktop
+
+**Files and Registry Keys**
+
+* `C:\ProgramData\Google\Chrome Remote Desktop\host.json` — Configuration for the remote desktop connection.
+  * `host_owner` — Gives the offending email address behind the connection.
+* Persistent service usually named `Chromoting`, or at least one with the Chrome Remote Desktop path.
+
+### Citrix GoToMyPC
+
+**Files and Registry Keys**
+
+* `HKU\<SID>\SOFTWARE\Citrix\GoToMyPc\FileTransfer\History` — Provides the hostname of agents making connections and lists the location of any transferred files.
+* `HKLM\WOW6432Node\Citrix\GoToMyPc` — Lists configuration settings including the registration email.
+* `HKLM\WOW6432Node\Citrix\GoToMyPc\GuestInvite` — Shows any guest invites sent to allow connections.
+* `C:\Users\*\AppData\Roaming\GoTo\Logs\goto.log`
+* `C:\Users\*\AppData\Roaming\GoTo\Logs\goto.old.log`
+  * Useful grep — `remoteControlPermission` determines whether there is evidence of remote control from a third party.
+
+### ConnectWise / ScreenConnect
+
+**Files and Registry Keys**
+
 * `C:\ProgramData\ScreenConnect Client*`
 * `C:\Program Files*\ScreenConnect Client*`
 * `HKLM\System\CurrentControlSet\Services\ScreenConnect Client(*)`
 * `C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client(*)\user.config`
-* `C:\Users\*\Documents\ConnectWiseControl\Temp\` — File execution
-* `C:\Users\*\Documents\ConnectWiseControl\Files` — File transfers
+* `C:\Users\*\Documents\ConnectWiseControl\Temp\` — File execution.
+* `C:\Users\*\Documents\ConnectWiseControl\Files` — File transfers.
 
 **Event Logs**
-* Installation — `System.evtx` (Event ID: 7045), `Application.evtx` (Event ID: 1033, 11707)
-* Commands run on victim — `Security.evtx` (Event ID: 4688)
+
+* Date/time of installation on victim machine — `System.evtx` (Event ID: 7045), `Application.evtx` (Event ID: 1033, 11707)
+* Commands run on victim machine — `Security.evtx` (Event ID: 4688)
 * Transferred files with action 'Transfer' — `Application.evtx` (Event ID: 201)
 * Cloud account administrator connected — `Application.evtx` (Event ID: 100)
 
-#### dwservice (DWagent)
+### dwservice (DWagent)
+
 **Files and Registry Keys**
+
 * Windows — `C:\Program Files\DWAgent\dwagent.log`
 * Mac — `/Library/DWAgent/dwagent.log`
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS,sss
-  * `Open session` — Shows id, ip, node
-  * `Close session` — Shows id, ip, node
+  * Connection — `<Timestamp> INFO Task_<task number> Open session (id: <unique connection ID>, ip: <IP address>, node: <dwservice node address>)`
+  * Disconnection — `<Timestamp> INFO Task_<task number> Close session (id: <unique connection ID>, ip: <IP address>, node: <dwservice node address>)`
 
-**Useful grep**
+**Useful greps** (IP address of the connecting or disconnecting user from the remote host)
+
 * `, ip`
 * `Open session`
 * `Close session`
 
-#### GotoHTTP
-**Files**
-* Wherever `GotoHTTP.exe` is installed it creates `gotohttp.ini` in the same directory with the config details within
+### GotoHTTP
 
-#### Kaseya
+**Files**
+
+* Wherever `GotoHTTP.exe` is installed it creates `gotohttp.ini` in the same directory, containing additional codes and configuration info.
+
+### Kaseya
+
 **Files and Registry Keys**
+
 * `C:\ProgramData\Kaseya\Log\Endpoint\Instance_KSAAS###############\KaseyaEndpoint\KaseyaEndpoint-YYYY-MM-DDTHH-MM-SSZ.zip` → `KaseyaEndpoint-YYYY-MM-DDTHH-MM-SSZ.log`
   * **Timestamp Format:** YYYY-MM-DDTHH:MM:SS.SSSSSSZ [timezone]
   * Useful grep for successful auth IP address — `Successfully connected to`
-
 * `C:\ProgramData\Kaseya\Log\Endpoint\Instance_KSAAS###############\Session_92fb5231-0009-44af-bd31-425bf26b8060\KaseyaRemoteControlHost*\KaseyaRemoteControlHost*--YYYY-MM-DDTHH-MM-SSZ.log`
 
-#### Level
+### Level
+
 **Files and Registry Keys**
-* `C:\Program Files\Level\level.log` — History, errors, system notifications, incoming and outgoing connections
+
+* `C:\Program Files\Level\level.log` — History, errors, system notifications, incoming and outgoing connections.
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS.SSS
   * **Timezone:** UTC
+* `C:\Program Files (x86)\Level\Level.log` — 32 bit variant, may exist in place of the above. Same format and timezone.
 
-* `C:\Program Files (x86)\Level\Level.log` — 32 bit variant, same format and timezone
+### LogMeIn
 
-#### LogMeIn
 **Files and Registry Keys**
-* `C:\ProgramData\LogMeIn\LogMeIn.log` — Installation, logins and file transfers
+
+* `C:\ProgramData\LogMeIn\LogMeIn.log` — Date/time of installation and login, and date/time of any file transfers with full file path.
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS.SSS
-
-* If `received file sharing ticket` is present then file path may also be in:
-  * `HKLM\Software\LogMeIn\V5\WebSvc\Shared\<random>`
-
-* Registry keys of interest:
-  * `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` — Autorun entries
-  * `HKLM\SOFTWARE\LogMeIn\V5\FeatureHistory\remotecontrol` — Remote control attempt counts
+  * If `received file sharing ticket` is present in the log, the file path will also be found in `HKLM\Software\LogMeIn\V5\WebSvc\Shared\<random>`
+* `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` — Autorun registry key.
+* `HKLM\SOFTWARE\LogMeIn\V5\FeatureHistory\remotecontrol` — Shows the number of remote control attempts.
 
 **Event Logs**
-* IP logged in from — `Application.evtx` (Event ID: 102)
-* Session started and IP — `Application.evtx` (Event ID: 202)
-* Session ended — `Application.evtx` (Event ID: 205)
 
-#### MeshCentral
+* IP address the threat actor logged in from — `Application.evtx` (Event ID: 102)
+* Date/time the remote control session started and the IP address the threat actor logged in from — `Application.evtx` (Event ID: 202)
+* Date/time the remote control session ended — `Application.evtx` (Event ID: 205)
+
+### MeshCentral
+
 **Files and Registry Keys**
+
 * `C:\Program Files\Mesh Agent\meshagent.log`
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS
 
-#### mRemoteNG
+### mRemoteNG
+
 **Files and Registry Keys**
+
 * `C:\Users\*\AppData\Roaming\mRemoteNG\mRemoteNG.log`
 * `C:\Users\*\AppData\Roaming\mRemoteNG\confCons.xml`
 * `C:\Users\*\AppData\Roaming\mRemoteNG\**10\user.config`
 
-#### PDQ Connect Agent
+### PDQ Connect Agent
+
 **Files and Registry Keys**
-* `C:\ProgramData\PDQ\PDQConnectAgent\PDQConnectAgent.db` — Database containing info on temporary files and scripts run during deployment
-* `C:\ProgramData\PDQ\PDQConnectAgent\Downloads` — Downloaded packages and temp files
+
+* `C:\ProgramData\PDQ\PDQConnectAgent\PDQConnectAgent.db` — PDQ Connect Agent database file.
+* `C:\ProgramData\PDQ\PDQConnectAgent\Downloads` — May hold information on temporary files and scripts run during a deployment.
 
 **Event Logs**
-* `C:\Windows\System32\Winevt\Logs\PDQ.com.evtx` — Updates, temporary files and scripts run during deployment
 
-#### RAdmin
+* `C:\Windows\System32\Winevt\Logs\PDQ.com.evtx` — May hold information on updates, temporary files and scripts run during a deployment.
+
+### RAdmin
+
 **Files and Registry Keys**
+
 * `C:\Windows\SysWOW64\rserver30\Radm_log.htm`
 * `C:\Windows\System32\rserver30\Radm_log.htm`
 * `C:\Windows\System32\rserver30\CHATLOGS\*\*.htm`
 * `C:\Users\*\Documents\ChatLogs\*\*.htm`
 
-#### RealVNC
+### RealVNC
+
 **Files and Registry Keys**
+
 * `C:\ProgramData\RealVNC-Service\vncserver.log`
-* `C:\ProgramData\RealVNC-Service\vncserver.log.bak`
+  * **Timestamp Format:** YYYY-MM-DDTHH:MM:SS.SSS
+  * **Timezone:** UTC
+* `C:\ProgramData\RealVNC-Service\vncserver.log.bak` — Contains IP addresses of incoming connections.
   * **Timestamp Format:** YYYY-MM-DDTHH:MM:SS.SSS
   * **Timezone:** UTC
   * Useful grep — `Connections: authenticated:|Connections: disconnected:`
-
-* Registry
-  * `HKU\<SID>\SOFTWARE\RealVNC\vncviewer\MRU` — History of external IP addresses
+* `HKU\<SID>\SOFTWARE\RealVNC\vncviewer\MRU` — Stores history of external IP addresses connected to.
 
 **Event Logs**
-* `Application.evtx` (Event ID: 256) — Connections and disconnections including IP addresses
 
-#### Remote Utilities Agent
+* `Application.evtx` (Event ID: 256) — `Connections | disconnected | authenticated | connected`, including IP addresses for the relevant event.
+
+### Remote Manipulator System / RMS (TektonIT)
+
 **Files and Registry Keys**
-* `C:\Program Files (x86)\Remote Utilities - Host\Logs\rut_log_YYYY-MM.html`
+
+* `C:\PATH_TO_DIRECTORY_WHERE_EXE_IS\settings.dat`
+  * `id_custom_server_address` — Includes the command and control IP address.
+* `C:\PATH_TO_DIRECTORY_WHERE_EXE_IS\Logs\*` — Likely to contain logs relating to recent connections (unconfirmed, the host originally investigated had this directory wiped).
+
+### Remote Utilities Agent
+
+**Files and Registry Keys**
+
+* `C:\Program Files (x86)\Remote Utilities - Host\Logs\rut_log_YYYY-MM.html` — Connection events, access details, file transfer activity and remote execution events.
   * **Timestamp Format:** DD-MM-YYYY HH:MM:SS.SSS
   * **Timezone:** UTC
   * Useful grep for connection events — `Access granted | Remote screen connection. Started`
+  * The line immediately before these greps contains the IP address.
 
-#### Remotely
-**Files**
-* `C:\Program Files\Remotely\ConnectionInfo.json` - Contains configuration information, including domain/IP. 
+### Remotely
+
+**Files and Registry Keys**
+
+* `C:\Program Files\Remotely\ConnectionInfo.json` — Configuration information, including domain/IP.
 * `C:\ProgramData\Remotely\Logs\Remotely_Agent\LogFile_YYYY-MM-DD.log`
-  * Timestamp Format: YYYY-MM-DD HH:MM:SS.SSS
-  * Timezone: Hosts Timezone
+  * **Timestamp Format:** YYYY-MM-DD HH:MM:SS.SSS
+  * **Timezone:** Host's timezone
 
-#### RustDesk
+### RemotePC Host
+
 **Files and Registry Keys**
-* `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\RustDesk_rCURRENT.log` — Public IPv4 of adversary
-* `C:\Users\*\AppData\Roaming\RustDesk\log\RustDesk_rCURRENT.log` — Public IPv4 of adversary
-* `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\RustDesk_r*.log` — Connection times
-* `C:\Users\*\AppData\Roaming\RustDesk\log\server\RustDesk_r*.log` — Connection times
 
-#### SimpleHelp
+* `HKLM\SOFTWARE\RemotePC`
+* `HKU\<SID>\Software\RemotePC`
+* `HKLM\SOFTWARE\Wow6432Node\RemotePC`
+* `C:\ProgramData\RemotePC`
+* `C:\Program Files (x86)\RemotePC Host\`
+
+### RustDesk
+
 **Files and Registry Keys**
-* `C:\ProgramData\SimpleHelp\simpleinstaller.log` — Installation activity
-* `C:\ProgramData\JWrapper-Remote Access\logs\` — App activity and domains contacted
-* `Remote Access-Remote Access Session-YYYY-MM-DD-HH-MM-SS-SSS-pidXXXXX.log` — Remote session specific logs
-* `C:\ProgramData\JWrapper-Remote Access\JWAppsSharedConfig\serviceconfig.xml` — RMM configuration including callback IP
 
-**Useful grep**
-* `jwdyna_AutomaticCustomerHost=`
-* `jwdyna_update_url=`
-* `<ConnectTo`
+* `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\RustDesk_rCURRENT.log` — Public IPv4 of the adversary.
+* `C:\Users\*\AppData\Roaming\RustDesk\log\RustDesk_rCURRENT.log` — Public IPv4 of the adversary.
+* `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\RustDesk_r*.log` — Connection times.
+* `C:\Users\*\AppData\Roaming\RustDesk\log\server\RustDesk_r*.log` — Connection times.
 
-#### Splashtop
+### SimpleHelp
+
 **Files and Registry Keys**
-* `C:\ProgramData\Splashtop\Temp\log\FTCLog.txt` — File transfers, user account, IP of client
+
+* Standard deployment
+  * `C:\ProgramData\SimpleHelp\simpleinstaller.log` — Installation activity information.
+* Non-standard deployment examples
+  * `C:\ProgramData\JWrapper-Remote Access\logs\` — App activity information, including domains reached out to.
+    * `Remote Access-Remote Access Session-YYYY-MM-DD-HH-MM-SS-SSS-pidXXXXX.log` — Remote session specific logs.
+    * Useful greps for callback IP address — `jwdyna_AutomaticCustomerHost=` and `jwdyna_update_url=`
+  * `C:\ProgramData\JWrapper-Remote Access\JWAppsSharedConfig\serviceconfig.xml` — RMM configuration settings, including callback IP address.
+    * Useful grep for IP address — `<ConnectTo` (ignore the `reckey` attribute)
+
+### Splashtop
+
+**Files and Registry Keys**
+
+* `C:\ProgramData\Splashtop\Temp\log\FTCLog.txt` — File transfers, user account, IP of the client.
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS
-
-* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\agent_log.txt` — Agent debug log
-* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt` — Connection start, hostname, user display name, client IP, file transfers and chat
-* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\svcinfo.txt` — Internal application events
-* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\sysinfo.txt` — Internal application events
-
-* Gateway logs
+* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\agent_log.txt` — Debug log info of the Splashtop agent.
+* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt` — Connection start, hostname, user display name, IP address of the client. Also stores file transfer events and chat functionality.
+  * **Timestamp Format:** MM/DD HH:MM:SS (no year)
+  * `[Get streamer name:]` — Hostname follows this text.
+* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\svcinfo.txt` — Internal application events.
+* `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\sysinfo.txt` — Internal application events.
+* Splashtop Gateway logs
   * `C:\Program Files\Splashtop\Splashtop Remote\Splashtop Gateway\log`
   * `C:\Program Files (x86)\Splashtop\Splashtop Remote\Splashtop Gateway\log`
-
-* Streamer logs — `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SPLog.*`
+* Splashtop Streamer
+  * `C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\SPLog.*`
 
 **Event Logs**
+
 * `Splashtop-Splashtop Streamer-Remote Session%4Operational.evtx`
-  * Event ID 1000 — Session connection (stores SPID and source name)
-  * Event ID 1001 — Session disconnection (stores session duration as Duration_Time in HH:MM:SS)
-* `System.evtx` (Event ID: 7045) — SplashtopRemoteService install
+  * Event ID 1000 — Session connection. Stores SPID and source name, which may be a computer name.
+    * Useful field — `SRC_Name` (computer name)
+  * Event ID 1001 — Session disconnection. Stores session duration.
+    * Useful field — `Duration_Time` (duration in HH:MM:SS)
+* `System.evtx` (Event ID: 7045) — Service install for `SplashtopRemoteService`
 
-#### SupRemo
-**Files and Registry Keys**
-* `C:\ProgramData\SupremoRemoteDesktop\Log\SupremoService.00.Service.log` — Installation information
-* `Supremo.00.Client.log` — "Connected with ID" entries
-* `Supremo.00.Incoming.log` — Hostname of attacker
-* `Supremo.00.ReportsQueue.log` — Session start and end
-* `Supremo.00.FileTransfer.log` — Received or sent file entries
-  * **Timestamp Format:** YYYY-MM-DD HH:MM:SS:SSS
-  * Useful grep — `Connected with ID|[Incoming]|Supremo Closed|[File Transfer]`
+### SupRemo
 
-#### Syncro RMM
 **Files and Registry Keys**
+
+* `C:\ProgramData\SupremoRemoteDesktop\Log\`
+  * `SupremoService.00.Service.log` — Software install info.
+    * **Timestamp Format:** YYYY-MM-DD HH:MM:SS:SSS
+  * `Supremo.00.Client.log` — "Connected with ID" info.
+    * **Timestamp Format:** YYYY-MM-DD HH:MM:SS:SSS
+    * Useful grep — `Connected with ID|[Incoming]|Supremo Closed|[File Transfer]`
+  * `Supremo.00.Incoming.log` — Hostname of the attacker.
+  * `Supremo.00.ReportsQueue.log` — Start and end of the session.
+    * **Timestamp Format:** YYYY-MM-DD HH:MM:SS:SSS
+  * `Supremo.00.FileTransfer.log` — "Received file" or "Sent file" info.
+
+### Syncro RMM
+
+**Files and Registry Keys**
+
 * `C:\ProgramData\Syncro\logs`
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS.SSS [timezone]
 
-#### TeamViewer
+### Tactical RMM
+
 **Files and Registry Keys**
-* `C:\Program Files\TeamViewer\connections_incoming.txt` — TeamViewer ID, remote display name, time duration (START_timestamp END_timestamp), connection type and connection UUID
-  * **Timestamp Format:** DD-MM-YYYY HH:MM:SS
-  * **Timezone:** UTC
 
-* `C:\Program Files\TeamViewer\TeamViewer##_Logfile.log` — Complete history of incoming and outgoing connections
-  * **Timestamp Format:** YYYY/HH/DD HH:MM:SS.SSS [timezone]
-
-* `C:\Users\*\AppData\Local\TeamViewer\connections.txt` — Successful outgoing connection details
-* `C:\Users\*\AppData\Local\TeamViewer\TeamViewer##_Logfile.log` — General software logs
-  * **Timestamp Format:** YYYY/MM/DD HH:MM:SS.SSS
-
-**Useful grep**
-* `UTC` — timezone indicator (timestamp on same line)
-* line above `MID:` — client IP
-* `punch received a=` — public IP
-* other useful tokens — `Send file|Write file|Download from|AddParticipant|ParticipantRemoved|SessionTerminate|RunAutheticationMethod`
-
-#### Tactical RMM
-**Files and Registry Keys**
-* `C:\Program Files\TacticalAgent\agent.log` — Includes details on when various services started
+* `C:\Program Files\TacticalAgent\agent.log` — Includes details on when various services were started.
   * **Timestamp Format:** YYYY-MM-DDTHH:MM:SS[time-zone]
 
-#### TightVNC
+### Tailscale
+
+**Files**
+
+* `C:\ProgramData\Tailscale\server-state.conf` — Primary state file. JSON with base64 encoded values. Highest value artefact. Older agents and non-Windows hosts use `tailscaled.state`.
+  * `NetworkProfile.MagicDNSName` — Tailnet name, for example `tail95dacf[.]ts[.]net`
+  * `UserProfile.LoginName` — Operator account. Personal webmail suggests an actor-owned tailnet.
+  * `UserProfile.ID` — Tailscale UserID. Stable cross-environment pivot.
+  * `NodeID` — This host's node ID.
+  * `LocalUserID` — Windows SID of the account that installed the host. Direct attribution.
+  * `ControlURL` — `hxxps://controlplane.tailscale[.]com` is official. Anything else means self-hosted Headscale.
+  * `_machinekey` — Cleartext private key.
+  * Decode the base64 values with CyberChef: `Subsection` on `[a-zA-Z0-9+/=]{30,}` → `From_Base64` → `Merge` → `JSON Beautify`, then optionally a `Regular expression` pass for email addresses (`hxxps://gchq.github.io/CyberChef/`).
+* `C:\ProgramData\Tailscale\tailscaled.log.conf` — Holds `Collection`, `PublicID` and `PrivateID`. `PublicID` is the handle for requesting server-side logs from Tailscale.
+* `C:\ProgramData\Tailscale\logs\tailscale-service-YYYYMMDDTHHMMSS-<epoch>.txt` — Daemon logs, rotated daily.
+  * `Accept: TCP{` — All tunnel access. Format `Accept: TCP{<src>:<sport> > <dst>:<dport>}`. The host's own 100.64.0.0/10 address is the destination on inbound. Distinct source ports per peer approximates session count.
+  * `wg:` and `Sending keepalive` — Peer count. The bracketed value is the first 5 characters of the peer's WireGuard public key.
+  * `derp-` — Relay regions in use.
+  * `Program starting: v` — Agent version and start time.
+  * `netcheck` and `UDP is blocked` — If UDP is blocked, all traffic relays via DERP over tcp/443, so no peer public IPs appear host-side.
+* `C:\ProgramData\Tailscale\files\<login>-<domain>-uid-<UserID>\` — Taildrop inbox. The directory name encodes the operator account and UserID even when empty.
+* `C:\ProgramData\Tailscale\derpmap-cached.json` — Resolves `derp-N` region IDs to city codes.
+* `C:\ProgramData\Tailscale\audit-log.json`
+
+**Executables**
+
+* `C:\Program Files\Tailscale\tailscaled.exe` — Service binary, runs as LocalSystem.
+* `C:\Program Files\Tailscale\tailscale-ipn.exe` — GUI, per interactive session.
+* `C:\Program Files\Tailscale\tailscale.exe` — CLI.
+
+**Registry**
+
+* `HKLM\SOFTWARE\Tailscale IPN` — Install path and MSI flag. `NRPTRuleIDs` present means MagicDNS is active, meaning the node successfully joined a tailnet.
+* `HKU\<SID>\SOFTWARE\Tailscale IPN` — `OnboardingState`. `CONNECTED_ADMIN` means login completed and the identity is admin or owner of the tailnet.
+* `HKLM\SYSTEM\CurrentControlSet\Services\Tailscale` — `Start=2`, `ObjectName=LocalSystem`
+* `HKLM\SYSTEM\CurrentControlSet\Services\wintun` — WireGuard virtual adapter driver.
+* `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{GUID}` (and `WOW6432Node`) — `DisplayVersion`, `InstallDate`, `BundleCachePath`
+* `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList\Profiles` — Profile named `Tailscale`. `Category=1` means classified as Private, giving a permissive firewall profile.
+
+**Event Logs**
+
+* `System.evtx` (Event ID: 7045) — ServiceName `Tailscale`, ImagePath `tailscaled.exe`, AccountName LocalSystem. A second 7045 for `wintun` follows within seconds.
+* `Application.evtx` (Event ID: 1033, 11707) — MSI install.
+
+### TeamViewer
+
 **Files and Registry Keys**
+
+The TeamViewer ID is unique per device. Log path is `C:\Program Files\TeamViewer` or `C:\Program Files (x86)\TeamViewer`.
+
+* `C:\Program Files\TeamViewer\connections_incoming.txt` — TeamViewer ID, remote computer (display name field), time duration ("START_timestamp END_timestamp"), connection type and unique connection ID in UUID format.
+  * **Timestamp Format:** DD-MM-YYYY HH:MM:SS
+  * **Timezone:** UTC
+* `C:\Program Files\TeamViewer\TeamViewer##_Logfile.log` — Complete history of incoming and outgoing connections.
+  * **Timestamp Format:** YYYY/HH/DD HH:MM:SS.SSS [timezone]
+  * Useful grep for timezone — `UTC` (immediately after this string, on the same line)
+  * Useful grep for IP of the client the TeamViewer session is running on — the line above the grep for `MID:`
+  * Useful grep for the public IP — `punch received a=`
+  * Other useful greps — `Send file|Write file|Download from|AddParticipant|ParticipantRemoved|SessionTerminate|RunAutheticationMethod`
+* `C:\Users\*\AppData\Local\TeamViewer\connections.txt` — Successful outgoing connection details.
+  * **Timestamp Format:** DD-MM-YYYY HH:MM:SS
+* `C:\Users\*\AppData\Local\TeamViewer\TeamViewer##_Logfile.log` — General software information log.
+  * **Timestamp Format:** YYYY/MM/DD HH:MM:SS.SSS
+
+### TightVNC
+
+**Files and Registry Keys**
+
+By default, logging is not enabled.
+
 * `C:\ProgramData\TightVNC\Server\Logs`
+  * **Timestamp Format:** YYYY-MM-DD HH:MM:SS
+  * Useful grep — `Incoming.*connection|Client.*connected`
 * `C:\ProgramData\TightVNC\tvnserver.log`
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS
   * Useful grep — `Incoming.*connection|Client.*connected`
 
-* Registry
-  * `HKU\User SID\SOFTWARE\TightVNC\vncviewer\MRU` — Stores history of external IPs
-  * `HKLM\SOFTWARE\TightVNC\vncserver` — Stores encrypted password and config
+**Registry Keys**
+
+* `HKU\<SID>\SOFTWARE\TightVNC\vncviewer\MRU` — Stores history of external IP addresses connected to.
+* `HKLM\SOFTWARE\TightVNC\vncserver` — Stores the encrypted password and config settings of the server.
 
 **Event Logs**
-* `Application.evtx` (Event ID: 256) — Provider "VNC Server" entries for connection and disconnection with IPs
 
-#### UltraViewer
+* `Application.evtx` (Event ID: 256) — Provider "VNC Server". Connection and disconnection including IP address.
+
+### TrustConnect Agent
+
 **Files and Registry Keys**
-* `C:\Users\*\AppData\Local\UltraViewer\Connection_IN_Log.txt` — Pipe delimited entries, connection time, ID number, computer name
-  * **Timestamp Format:** MM/DD/YYYY HH:MM:SS [AM/PM]
 
-* `C:\Users\*\AppData\Local\UltraViewer\ChatLog` — Chat logs
-* `C:\Users\*\AppData\Local\UltraViewer\ConnectionLog.log` — Connection direction, ID and unknown param
-* Possible alternative locations
+* `C:\ProgramData\TrustConnect`
+
+### UltraViewer
+
+**Files and Registry Keys**
+
+Pipe delimited files. No IP addresses.
+
+* `C:\Users\*\AppData\Local\UltraViewer\Connection_IN_Log.txt` — Fields include connection time, ID number and the computer name of the person connected to.
+  * **Timestamp Format:** MM/DD/YYYY HH:MM:SS [AM/PM]
+* `C:\Users\*\AppData\Local\UltraViewer\ChatLog`
+  * **Timestamp Format:** MM/DD/YYYY HH:MM:SS [AM/PM]
+* `C:\Users\*\AppData\Local\UltraViewer\ConnectionLog.log` — Fields include connection time, direction, an unknown parameter and ID number.
+  * **Timestamp Format:** MM/DD/YYYY HH:MM:SS [AM/PM]
+* Logs may alternatively be stored in
   * `C:\Users\*\AppData\Roaming\UltraViewer\`
   * `C:\Program Files (x86)\UltraViewer\`
 
-#### UltraVNC
+### UltraVNC
+
 **Files and Registry Keys**
-* `C:\Program Files\UltraVNC\mslogon.log` — Connections with IP addresses
+
+* `C:\Program Files\UltraVNC\mslogon.log` — Connections made and disconnected (successful and unsuccessful), with IP addresses.
   * **Timestamp Format:** DD/M/YYYY HH:MM
   * **Timezone:** Local time
   * Useful grep — `Connection received|disconnected`
 
 **Event Logs**
-* `Application.evtx` (Event ID: 1) — "connected:" entries showing source and IP
+
+* `Application.evtx` (Event ID: 1) — `connected:` entries, source is UltraVNC. Includes IP address.
   * Useful grep — `connected: | disconnected:`
 
-#### Xeox
+### Xeox
+
 **Files and Registry Keys**
+
 * `C:\Program Files\XEOX\log\*.log`
   * **Timestamp Format:** YYYY-MM-DD HH:MM:SS,SSSS
-  * **Timezone:** Local Time
+  * **Timezone:** Local time
   * Useful grep — `upload|CommandLine|'command': 'execute'`
 
 **Event Logs**
-* `System.evtx` (Event ID: 7045) — Xeox service installed
-* `Security.evtx` (Event ID: 4698) — Xeox scheduled task created
 
-#### ZohoAssist
+* `System.evtx` (Event ID: 7045) — Xeox service installed.
+* `Security.evtx` (Event ID: 4698) — Xeox scheduled task created.
+
+### ZohoAssist
+
 **Files and Registry Keys**
+
 * `C:\ProgramData\ZohoMeeting\log\LogFileTemp.log`
   * **Timestamp Format:** YYYY/MM/DD hh:mm:ss
-  * **Timezone:** Local time of agent device
-  * Useful grep — search for `Email:` to find registered email account
-  * Useful grep — search for `IPAddress=` to find related IP address (confirm source/destination during investigation)
-
+  * **Timezone:** Local time of the agent device
+  * Useful grep — `Email:` to find the registered email account.
+  * Useful grep — `IPAddress=` to find a related IP address (unclear whether source or destination, confirm during the investigation).
 * `C:\ProgramData\ZohoMeeting\log\LogFileTray.log`
 * `C:\Users\*\AppData\Local\ZohoMeeting\log\unattended.log`
-  * Useful grep — search for `Email:` to find registered email account
+  * Useful grep — `Email:` to find the registered email account.
+
+----
 
 ## Cerutil History
 
@@ -6859,3 +7071,25 @@ select * from norm_publishers;
 # Show package family name (pfns)
 select * from pfns;
 ```
+## XXD Usage
+`xxd` is like strings but for anything forensic lol. Good for things like Registry hives, memory dumps, dumped firmware, and more where evidence could be floating around in the file but is not readily readable.
+
+Example below is for an old SSH persistence that the SOFTWARE registry hive had floating around in deleted space. We identified it was from 2025, thanks to xxd hunting
+```bash
+## Replace ack with grep if you don't have ack
+## using tr to replace dots, you don't have to but helps with readability
+
+# identify the ssh entry floating in the Software Registry hive, since deleted
+🔍 -> xxd -d -c 32 -g 0 ./SOFTWARE | tr -d '.' |ack -i 'sshexe'
+
+# Collect the offset 26745568, add it to your command, with some new greps/acks that will pull out a timestamp. Also add a -l of 2000 in length, so you're grabbing a window of entries
+🔍 -> xxd -d -c 32 -g 0 -s 26744664 -l 2000 ./SOFTWARE | tr -d '.' |ack -i 'ssh|2025' --passthru
+```
+<img width="1284" height="849" alt="image" src="https://github.com/user-attachments/assets/8c5741f8-5740-472e-a33d-c1fee3cf9f9f" />
+
+And if you don't want to see the offset and decimals for readability, you can filter them out with awk, plus a wider `-c` for columns 
+```bash
+xxd -d -c 100 -g 0 -s 26744664 -l 2000 ./SOFTWARE | tr -d '.' | awk -F '  ' {'print$2'} |ack -i 'ssh|2025' --passthru
+```
+<img width="1099" height="498" alt="image" src="https://github.com/user-attachments/assets/55ec7730-9f69-447d-9419-cf7cb54bd7b2" />
+
