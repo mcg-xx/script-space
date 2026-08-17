@@ -301,9 +301,9 @@ bind 'set completion-ignore-case on'
 ## [echo alternative](#echo-alternative)
 
 ```bash
-nc -zv localhost 41001 <<< "hello"
+nc -q0 -v localhost 41001 <<< "hello"
 # Aquivalent to this
-echo "hello" | nc -zv localhost 41001
+echo "hello" | nc -q0 -v localhost 41001
 ```
 
 ## [QEMU and KVM clone machine via CLI](#qemu-and-kvm-clone-machine-via-cli)
