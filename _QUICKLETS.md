@@ -40,6 +40,7 @@
       + [Remove Xbox Gaming Overlay](#remove-xbox-gaming-overlay)
       + [Copy last n-hours of event log channel](#copy-last-n-hours-of-event-log-channel)
       + [Start settings application via CLI](#start-settings-application-via-cli)
+      + [Send unlimited HTTP requests](#send-unlimited-http-requests)
 - [Elastic](#elastic)
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
@@ -434,6 +435,15 @@ start ms-settings:
 # Open windows update section
 start ms-settings:windowsupdate
 ```
+
+### [Send unlimited HTTP requests](#send-unlimited-http-requests)
+
+- Send basic HTTP requests to a HTTP endpoint and wait 1 second after each request
+
+```powershell
+while($true){$r=iwr http://127.0.0.1:9992 -UseBasicParsing;if($r.StatusCode -ne 200){break};Start-Sleep -Seconds 1}
+```
+
 
 # [Elastic](#elastic)
 
