@@ -383,6 +383,19 @@ Azure certification questions:
 Install winget on Windows 11 IoT Enterprise LTSC
 - https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/deployment/install-winget-windows-iot
 
+Microsoft icons
+- https://msicons.com/
+
+Microsoft Message Center
+- https://msmessagecenter.com/
+- https://mc.merill.net/
+
+Microsoft docs changes
+- https://msdocstracker.com/entra
+
+Microsoft Admin role mapping (Entra ID to Graph)
+https://msadminroles.com/
+
 ## [Windows](#windows)
 
 ### [Find out which installation language has been used](#find-out-which-installation-language-has-been-used)
