@@ -391,10 +391,10 @@ Microsoft Message Center
 - https://mc.merill.net/
 
 Microsoft docs changes
-https://msdocstracker.com/
+- https://msdocstracker.com/
 
 Microsoft Admin role mapping (Entra ID to Graph)
-https://msadminroles.com/
+- https://msadminroles.com/
 
 ## [Windows](#windows)
 
