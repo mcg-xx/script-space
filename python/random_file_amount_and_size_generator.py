@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
+
 import argparse
 import os
 import random
 import string
 import base64
-import math
 
 def parse_size(size_str):
     """Convert size string like '10MB' or '1GB' into bytes."""
@@ -21,14 +21,14 @@ def random_filename(length=12):
     return ''.join(random.choices(string.ascii_letters + string.digits, k=length)) + ".bin"
 
 def create_random_base64_file(filename, size_bytes):
-    """
-    Create a file with Base64-encoded random bytes of a specific size.
-    Ensures the final file size is approximately `size_bytes`.
-    """
-    # Base64 increases size by ~4/3
-    raw_bytes_needed = math.ceil(size_bytes * 3 / 4)
+    """Create a Base64 file of exactly size_bytes (a multiple of four)."""
+    if size_bytes < 0 or size_bytes % 4:
+        raise ValueError("Base64 file size must be a nonnegative multiple of 4 bytes")
 
-    chunk_size = 1024 * 1024  # 1 MB of raw bytes
+    raw_bytes_needed = size_bytes // 4 * 3
+
+    # Every chunk is divisible by three, so padding never occurs between chunks.
+    chunk_size = 1024 * 1024 - 1
     remaining = raw_bytes_needed
 
     with open(filename, "wb") as f:
@@ -39,16 +39,17 @@ def create_random_base64_file(filename, size_bytes):
             f.write(encoded_data)
             remaining -= write_size
 
-    # Truncate to exact size (in case Base64 rounding overshoots)
-    with open(filename, "ab") as f:
-        f.truncate(size_bytes)
-
 def main():
-    parser = argparse.ArgumentParser(description="Generate random Base64 files with specified sizes.")
-    parser.add_argument("--fileamount_min", type=int, required=True, help="Minimum number of files.")
-    parser.add_argument("--fileamount_max", type=int, required=True, help="Maximum number of files.")
-    parser.add_argument("--filecontext_min", type=str, required=True, help="Minimum file size (e.g., 1MB or 1GB).")
-    parser.add_argument("--filecontext_max", type=str, required=True, help="Maximum file size (e.g., 500MB or 2GB).")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Generate random Base64 files with sizes in the requested range. "
+            "Each file size is an exact multiple of 4 bytes, as Base64 requires."
+        )
+    )
+    parser.add_argument("--fileamount_min","--fami", type=int, required=True, help="Minimum number of files.")
+    parser.add_argument("--fileamount_max","--fama", type=int, required=True, help="Maximum number of files.")
+    parser.add_argument("--filecontext_min","--fcmi", type=str, required=True, help="Minimum file size (e.g., 1MB or 1GB).")
+    parser.add_argument("--filecontext_max","--fcma", type=str, required=True, help="Maximum file size (e.g., 500MB or 2GB).")
 
     args = parser.parse_args()
 
@@ -62,7 +63,7 @@ def main():
 
     for i in range(file_count):
         filename = random_filename()
-        filesize = random.randint(min_size, max_size)
+        filesize = random.randint(min_size // 4, max_size // 4) * 4
         print(f"[{i+1}/{file_count}] Creating {filename} ({filesize / (1024*1024):.2f} MB)...")
         create_random_base64_file(filename, filesize)
 
@@ -71,4 +72,4 @@ def main():
 if __name__ == "__main__":
     main()
     
-# ./hehe_file_generator_context_size.py --fileamount_min 5 --fileamount_max 20 --filecontext_min 20MB --filecontext_max 100MB
+# ./random_file_amount_and_size_generator.py --fileamount_min 5 --fileamount_max 20 --filecontext_min 20MB --filecontext_max 100MB
