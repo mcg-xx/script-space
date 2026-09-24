@@ -11,17 +11,23 @@ EXCLUDE_EXTENSIONS = {".py"}  # Skip Python files
 EXCLUDE_FILES = {FIRST_OUTPUT, LAST_OUTPUT, INDEX_OUTPUT, os.path.basename(__file__)}
 
 def process_file(filepath, chunk_size=CHUNK_SIZE):
-    """Reads the first and last 'chunk_size' characters of a Base64-encoded file"""
-    with open(filepath, "r", encoding="utf-8") as f:
-        content = f.read()
-        
-        # Take first chunk_size characters
-        start_part = content[:chunk_size]
-        
-        # Take last chunk_size characters
-        end_part = content[-chunk_size:]
-        
-    return start_part, end_part
+    """Read the first and last characters of an ASCII Base64 file."""
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+
+    # Base64 is ASCII, so a character occupies exactly one byte.
+    with open(filepath, "rb") as f:
+        start_part = f.read(chunk_size)
+        f.seek(0, os.SEEK_END)
+        file_size = f.tell()
+
+        if file_size <= chunk_size:
+            end_part = start_part
+        else:
+            f.seek(-chunk_size, os.SEEK_END)
+            end_part = f.read(chunk_size)
+
+    return start_part.decode("ascii"), end_part.decode("ascii")
 
 
 def main():
