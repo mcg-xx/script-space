@@ -32,6 +32,14 @@
         - Every file ends with ".key"
         - File name: "secret_test.txt" will be transformed to "secret_test.key"
 
+   The password file is created with restricted permissions and is never
+   overwritten. If a timestamped name already exists, a numeric suffix is
+   added before `.key`.
+
+   The input file is replaced only after encryption completes successfully.
+   Symbolic links and files with multiple hard links are rejected to avoid
+   leaving another path to the original content.
+
 ## Decryption
 1. Start script:
 
@@ -40,6 +48,8 @@
     ```
 
 2. Paste in decryption password
+
+   A wrong password or damaged encrypted file leaves the input unchanged.
 
 ## Test files
 * test_X.txt is before encryption
