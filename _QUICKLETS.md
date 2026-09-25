@@ -47,6 +47,7 @@
    * [Useful sites for Widgets](#useful-sites-for-widgets)
 - [Check open ports (GRC)](#check-open-ports-grc)
 - [Check external ip address](#check-external-ip-address)
+- [Regular expressions](#regular-expressions)
 
 <!-- TOC end -->
 
@@ -516,3 +517,49 @@ curl ipinfo.io
 # 2
 (Invoke-WebRequest ipinfo.io).Content
 ```
+
+# [Regular expressions](#regular-expressions)
+
+## Negative Lookahead
+
+```regex
+: (?!closed)
+```
+
+This matches `: ` only when it is **not followed by** the word `closed`.
+
+### Example
+
+Input:
+
+```text
+status: open
+status: closed
+```
+
+Behavior:
+
+- Matches `: ` in `status: open`
+- Does not match `: ` in `status: closed`
+
+## Negative Lookbehind
+
+```regex
+(?<!closed): 
+```
+
+This matches `: ` only when it is **not immediately preceded by** the word `closed`.
+
+### Example
+
+Input:
+
+```text
+open: test
+closed: test
+```
+
+Behavior:
+
+- Matches `: ` in `open: test`
+- Does not match `: ` in `closed: test`
