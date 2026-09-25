@@ -48,6 +48,10 @@
 - [Check open ports (GRC)](#check-open-ports-grc)
 - [Check external ip address](#check-external-ip-address)
 - [Regular expressions](#regular-expressions)
+   * [Negative Lookahead](#negative-lookahead)
+      + [Negative Lookahead example](#negative-lookahead-example)
+   * [Negative lookbehind](#negative-lookbehind)
+      + [Negative lookbehind example](#negative-lookbehind-example)
 
 <!-- TOC end -->
 
@@ -520,7 +524,7 @@ curl ipinfo.io
 
 # [Regular expressions](#regular-expressions)
 
-## Negative Lookahead
+## [Negative Lookahead](#negative-lookahead)
 
 ```regex
 : (?!closed)
@@ -528,7 +532,7 @@ curl ipinfo.io
 
 This matches `: ` only when it is **not followed by** the word `closed`.
 
-### Example
+### [Negative Lookahead example](#negative-lookahead-example)
 
 Input:
 
@@ -542,7 +546,7 @@ Behavior:
 - Matches `: ` in `status: open`
 - Does not match `: ` in `status: closed`
 
-## Negative Lookbehind
+## [Negative Lookbehind](#negative-lookbehind)
 
 ```regex
 (?<!closed): 
@@ -550,7 +554,7 @@ Behavior:
 
 This matches `: ` only when it is **not immediately preceded by** the word `closed`.
 
-### Example
+### [Negative Lookbehind example](#negative-lookbehind-example)
 
 Input:
 
