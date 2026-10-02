@@ -32,6 +32,7 @@
    * [Ignore case with autocomplete](#ignore-case-with-autocomplete)
    * [echo alternative](#echo-alternative)
    * [QEMU and KVM clone machine via CLI](#qemu-and-kvm-clone-machine-via-cli)
+   * [Show process time elapsed](#show-process-time-elapsed)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -339,6 +340,12 @@ virt-install \
 
 # Can be started from CLI like this:
 virsh --connect qemu:///system start <NEW_MACHINE>
+```
+
+## [Show process time elapsed](#show-process-time-elapsed)
+
+```bash
+ps -p <PID> -o etime
 ```
 
 # [Microsoft](#microsoft)
