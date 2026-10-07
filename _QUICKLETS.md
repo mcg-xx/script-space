@@ -33,6 +33,7 @@
    * [echo alternative](#echo-alternative)
    * [QEMU and KVM clone machine via CLI](#qemu-and-kvm-clone-machine-via-cli)
    * [Show process time elapsed](#show-process-time-elapsed)
+   * [Use rsync and ignore things from a specific file](#Use-rsync-and-ignore-things-from-a-specific-file)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -346,6 +347,12 @@ virsh --connect qemu:///system start <NEW_MACHINE>
 
 ```bash
 ps -p <PID> -o etime
+```
+
+## [Use rsync and ignore things from a specific file](#Use-rsync-and-ignore-things-from-a-specific-file)
+
+```bash
+rsync -av --filter=':- .gitignore' ./source/ ./destination/
 ```
 
 # [Microsoft](#microsoft)
