@@ -34,6 +34,7 @@
    * [QEMU and KVM clone machine via CLI](#qemu-and-kvm-clone-machine-via-cli)
    * [Show process time elapsed](#show-process-time-elapsed)
    * [Use rsync and ignore things from a specific file](#Use-rsync-and-ignore-things-from-a-specific-file)
+   * [rsync change ssh port](#rsync-change-ssh-port)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -353,6 +354,12 @@ ps -p <PID> -o etime
 
 ```bash
 rsync -av --filter=':- .gitignore' ./source/ ./destination/
+```
+
+## [rsync change ssh port](#rsync-change-ssh-port)
+
+```bash
+rsync -av -e "ssh -p 2222" ./ user@remote-host:/path/to/remote/directory/
 ```
 
 # [Microsoft](#microsoft)
