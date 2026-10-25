@@ -38,6 +38,8 @@
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
+      + [Windows subsystem for Linux](#Windows-subsystem-for-Linux)
+      + [Windows subsystem for Linux - Intune](#Windows-subsystem-for-Linux---Intune)
       + [Find out which installation language has been used](#find-out-which-installation-language-has-been-used)
       + [History](#history)
       + [Remove Xbox Gaming Overlay](#remove-xbox-gaming-overlay)
@@ -423,6 +425,11 @@ Microsoft Admin role mapping (Entra ID to Graph)
 - https://msadminroles.com/
 
 ## [Windows](#windows)
+
+### [Windows subsystem for Linux](#Windows-subsystem-for-Linux)
+
+#### [Windows subsystem for Linux - Intune](#Windows-subsystem-for-Linux-Intune)
+* [Link to official Microsoft documentation](https://learn.microsoft.com/en-us/windows/wsl/intune)
 
 ### [Find out which installation language has been used](#find-out-which-installation-language-has-been-used)
 * [LCID - Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8)
