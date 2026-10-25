@@ -426,7 +426,7 @@ Microsoft Admin role mapping (Entra ID to Graph)
 
 ## [Windows](#windows)
 
-### [Windows subsystem for Linux](#Windows-subsystem-for-Linux)
+### [Windows subsystem for Linux (WSL)](#Windows-subsystem-for-Linux)
 
 #### [Windows subsystem for Linux - Intune](#Windows-subsystem-for-Linux-Intune)
 * [Link to official Microsoft documentation](https://learn.microsoft.com/en-us/windows/wsl/intune)
