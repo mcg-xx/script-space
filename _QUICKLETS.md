@@ -421,7 +421,7 @@ Microsoft Message Center
 Microsoft docs changes
 - https://msdocstracker.com/
 
-Microsoft Admin role mapping (Entra ID to Graph)
+Microsoft role mappings (Entra ID to Graph API permissions)
 - https://msadminroles.com/
 
 ## [Windows](#windows)
