@@ -35,6 +35,7 @@
    * [Show process time elapsed](#show-process-time-elapsed)
    * [Use rsync and ignore things from a specific file](#Use-rsync-and-ignore-things-from-a-specific-file)
    * [rsync change ssh port](#rsync-change-ssh-port)
+   * [Load environment variables from file](#load-environment-variables-from-file)
 - [Microsoft](#microsoft)
    * [Useful sites:](#useful-sites)
    * [Windows](#windows)
@@ -362,6 +363,18 @@ rsync -av --filter=':- .gitignore' ./source/ ./destination/
 
 ```bash
 rsync -av -e "ssh -p 2222" ./ user@remote-host:/path/to/remote/directory/
+```
+
+* [Load environment variables from file](#load-environment-variables-from-file)
+
+- Automatically export variables.
+- With `source .env` read and execute the file in the current shell. 
+- `set +a` turns automatic exporting off again.
+
+```bash
+set -a
+source .env
+set +a
 ```
 
 # [Microsoft](#microsoft)
