@@ -365,7 +365,7 @@ rsync -av --filter=':- .gitignore' ./source/ ./destination/
 rsync -av -e "ssh -p 2222" ./ user@remote-host:/path/to/remote/directory/
 ```
 
-* [Load environment variables from file](#load-environment-variables-from-file)
+## [Load environment variables from file](#load-environment-variables-from-file)
 
 - Automatically export variables.
 - With `source .env` read and execute the file in the current shell. 
