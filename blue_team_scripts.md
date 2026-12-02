@@ -5776,6 +5776,9 @@ Win10/11 telemetry source only. Very accurate timeline of user activities
 Location
 ```
 C:\Users\<username>\AppData\Local\ConnectedDevicesPlatform\L.<username>\ActivitiesCache.db
+# or
+C:\Users\<username>\AppData\Local\ConnectedDevicesPlatform\AAD.*\ActivitiesCache.db
+C:\Users\<username>\AppData\Local\ConnectedDevicesPlatform\*\ActivitiesCache.db
 
 #example for user `foster`
 C:\Users\foster\AppData\Local\ConnectedDevicesPlatform\L.foster\ActivitiesCache.db
@@ -6120,6 +6123,19 @@ Will contain MAC addresses, as well as internal IPv4s. Example extract:
 ```
 10,08/07/26,00:51:45,Assign,192.168.42.134,WIN-QNPLU7IC45K.<domain>.Local,00155D2A1F06,...,MSFT 5.0
 ```
+##### Hyper V logs
+Threat actors can abuse Hyper V to create new VMs. The following logs and EIDs will track this:
+
+`C:\windows\System32\winevt\Logs\Microsoft-Windows-Hyper-V-VMMS-Admin.evtx`
+* Event ID `13002` logs new machine creations
+
+`C:\windows\System32\winevt\Logs\microsoft-windows-hyper-v-vmms-operational-evtx
+* We have EID `27310` for the .VHDX path for the above creation.
+* What I like about this one is that it includes the SID`
+
+<img width="753" height="198" alt="image" src="https://github.com/user-attachments/assets/0b379a94-ad2e-4451-9ce9-a0ae3f91018f" />
+<img width="1045" height="380" alt="image" src="https://github.com/user-attachments/assets/b648cc33-c0b1-4a07-9c5b-881224c939fa" />
+
 
 ### Security Products Logs
 Sometimes, it’s helpful to go and pull other Security Solutions' logs and files.
@@ -6380,10 +6396,6 @@ C:\inetpub\logs\LogFiles\W3SVC*\*.log,
 C:\Resources\Directory\*\LogFiles\Web\W3SVC*\*.log
 ```
 
-MSQL
-
-`C:\Program Files\Microsoft SQL Server\*\MSSQL\LOG\ERRORLOG`
-
 OneNote
 
 ```
@@ -6452,6 +6464,39 @@ C:\Program Files\Microsoft\Exchange Server\V15\FrontEnd\HttpProxy\owa\auth\*\*\
 
 C:\Program Files\Microsoft\Exchange Server\*\TransportRoles\Logs\*\*.log
 ```
+
+#### Microsoft SQL Server
+Collect the following
+
+`C:\Windows\System32\winevt\Logs\Application.evtx`
+
+* EID 15457 - settings changed, XP_CMDSHELL means threat actor enabled ability to run commands
+* EID 18456 - will show how/if this SQL service was getting brute forced. Good to grab offending IPs
+
+`C:\Program Files\Microsoft SQL Server\MSSQL*\MSSQL\Log\log_*.trc`
+
+* Can be OP for showing IPs and underlying attacker machine names.
+* PITA to parse and read. I'd throw it to an AI tbh. If you wanna parse it yourself, try this one liner:
+```
+F=(./*.trc) && perl -0777 -ne'$d=$_;$n=length$d;$i=index$d,"\xf6\xff";while($i>=0&&$i+9<=$n){($c,$L)=unpack"x".($i+3)."vV",$d;if($L<10||$i+$L>$n){$i=index$d,"\xf6\xff",$i+2;next}%f=();$p=$i+9;$e=$i+$L;while($p+3<=$e){$k=unpack"x".$p."v",$d;last if$k<1||$k>200;$l=ord substr$d,$p+2,1;$p+=3;if($l==255){$l=unpack"x".$p."V",$d;$p+=4}$v=substr$d,$p,$l;$p+=$l;$f{$k}=$k==14?sprintf("%d-%02d-%02d %02d:%02d:%02d",(unpack"v8",$v)[0,1,3,4,5,6]):$k=~/^(1|8|10|11)$/?join("",map{chr}unpack"v*",$v):$l==4?unpack("l",$v):"";last if$p>=$e}$i=index$d,"\xf6\xff",$i+$L;next if$c>1000;($x=$f{1}//"")=~s/\s+/ /g;print join("\t",$f{14}//"-",$c,($x=~/CLIENT: ([^\]]+)/)[0]//"-",$f{8}//"-",$f{10}//"-",$f{9}//"-",$f{11}//"-",$x,($ARGV=~s{.*/}{}r)),"\n"}' "${F[@]}" | awk -F'\t' '$2==20{n++;k=$3" "$4" pid "$6" ("$5")";c[k]++;s[k,$7]++||u[k]++;f[k]=f[k]?f[k]:$1;l[k]=$1;if($8~/not match/)r[$3"  "$7]++;next}$2==14||$8~/xp_cmdshell|sp_configure|RECONFIG|CREATE LOGIN|addsrvrole|OPENROWSET|BULK INSERT|sp_add_job|xp_reg/{v[++m]=$1"  "$2"  "$4"  "$7"  "$9"  "substr($8,1,140)}END{for(k in c)printf"SPRAY %8d fails %6d logins %s -> %s  %s\n",c[k],u[k],f[k],l[k],k;for(k in r)printf"REAL  %8d guesses  %s\n",r[k],k;for(j=1;j<=m;j++)print"EVENT "v[j];printf"-- %d records: %d auth fails, %d notable, %d routine\n",NR,n,m,NR-n-m}'
+
+# or this one
+
+F=(./*.trc) && perl -0777 -ne'BEGIN{%T=map{$_=>1}(1,6,7,8,10,11,26,34,35,36,37,38,39,40,42,45,46,47,59,64);%E=(10,"RPC:Completed",12,"SQL:BatchCompleted",14,"Audit Login",15,"Audit Logout",20,"Audit Login Failed",46,"Object:Created",47,"Object:Deleted",69,"Sort Warnings",79,"Missing Col Stats",80,"Missing Join Pred",92,"DataFileAutoGrow",93,"LogFileAutoGrow",104,"Audit Addlogin",108,"Audit AddLoginToSvrRole",110,"Audit AddMemberToDBRole",116,"Audit DBCC",152,"Audit ChangeDBOwner",164,"Object:Altered",175,"Audit ServerAlterTrace",178,"Audit ServerOperation",180,"Audit SvrPrincipalMgmt")}$d=$_;$n=length$d;$i=index$d,"\xf6\xff";while($i>=0&&$i+9<=$n){($c,$L)=unpack"x".($i+3)."vV",$d;if($L<10||$i+$L+9>$n){$i=index$d,"\xf6\xff",$i+2;next}%f=();$p=$i+9;$e=$i+9+$L;while($p+3<=$e){$k=unpack"x".$p."v",$d;if($k>200){$p+=3+ord substr$d,$p+2,1;next}$l=ord substr$d,$p+2,1;$p+=3;if($l==255){$l=unpack"x".$p."V",$d;$p+=4}$v=substr$d,$p,$l;$p+=$l;$f{$k}=$T{$k}?join("",map{chr}unpack"v*",$v):$k==14?sprintf("%d-%02d-%02d %02d:%02d:%02d",(unpack"v8",$v)[0,1,3,4,5,6]):$l<=8?unpack(("","C","v","","V","","","","Q<")[$l],$v):""}$i=index$d,"\xf6\xff",$i+9+$L;next if$c>1000||$c==69||$c==46||$c==93;($x=$f{1}//"")=~s/\s+/ /g;print join("\t",$f{14}//"-",$c,$E{$c}//$c,$f{11}//$f{6}//"-",$f{8}//"-",$f{10}//"-",$f{12}//"-",$f{35}//"-",$f{34}//"-",$x),"\n"}' "${F[@]}" | sort -u
+```
+
+<img width="1511" height="387" alt="image" src="https://github.com/user-attachments/assets/f25c3d4e-deb8-46d4-b2a3-bc538b19bb57" />
+
+
+`C:\Program Files\Microsoft SQL Server\MSSQL*\MSSQL\Log\errorlog*`
+
+* I honestly don't bother all that much with this one where application.evtx has good retention
+* Successful logins will only be if login auditing has been explicitly enabled (it never is lol)
+
+If you can't find where MSSQL logging paths are, go go the Registry key:
+
+`HKLM\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL*\MSSQLServer\Parameters`
+
  
 ## Remote Management Logs
 ### Action1
