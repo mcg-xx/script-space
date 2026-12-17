@@ -58,7 +58,7 @@
       + [Negative Lookahead example](#negative-lookahead-example)
    * [Negative lookbehind](#negative-lookbehind)
       + [Negative lookbehind example](#negative-lookbehind-example)
-
+- [Detection Rules and Use Cases](#Detection-Rules-and-Use-Cases)
 <!-- TOC end -->
 
 # [csv](#csv)
@@ -608,3 +608,27 @@ Behavior:
 
 - Matches `: ` in `open: test`
 - Does not match `: ` in `closed: test`
+
+# [Detection Rules and Use Cases](#Detection-Rules-and-Use-Cases)
+
+- [Azure Application Credential Modification](https://elastic.github.io/detection-rules-explorer/rules/1a36cace-11a7-43a8-9a10-b497c5a02cd3)
+- [Azure Diagnostic Settings Deletion](https://elastic.github.io/detection-rules-explorer/rules/5370d4cd-2bb3-4d71-abf5-1e1d0ff5a2de)
+- [Azure Resource Group Deletion](https://elastic.github.io/detection-rules-explorer/rules/bb4fe8d2-7ae2-475c-8b5d-55b449e4264f)
+- [BloodHound Suite User-Agents Detected](https://elastic.github.io/detection-rules-explorer/rules/c28750fa-4092-11f0-aca6-f661ea17fbcd)
+- [Entra ID Global Administrator Role Assigned](https://elastic.github.io/detection-rules-explorer/rules/04c5a96f-19c5-44fd-9571-a0b033f9086f)
+- [Entra ID MFA Disabled for User](https://elastic.github.io/detection-rules-explorer/rules/dafa3235-76dc-40e2-9f71-1773b96d24cf)
+- [Entra ID User Signed In from Unusual Device](https://elastic.github.io/detection-rules-explorer/rules/72c91fc0-4ac0-11f0-811f-f661ea17fbcd)
+- [Excessive Microsoft 365 Mailbox Items Accessed](https://elastic.github.io/detection-rules-explorer/rules/7fc95782-4bd1-11f0-9838-f661ea17fbcd)
+- [Microsoft Entra ID Exccessive Account Lockouts Detected](https://elastic.github.io/detection-rules-explorer/rules/2d6f5332-42ea-11f0-b09a-f661ea17fbcd)
+- [Microsoft Entra ID MFA TOTP Brute Force Attempts](https://elastic.github.io/detection-rules-explorer/rules/3fac01b2-b811-11ef-b25b-f661ea17fbce)
+- [Microsoft Entra ID Sign-In Brute Force Activity](https://elastic.github.io/detection-rules-explorer/rules/cca64114-fb8b-11ef-86e2-f661ea17fbce)
+- [Multiple Microsoft 365 User Account Lockouts in Short Time Window](https://elastic.github.io/detection-rules-explorer/rules/de67f85e-2d43-11f0-b8c9-f661ea17fbcc)
+- [O365 Mailbox Audit Logging Bypass](https://elastic.github.io/detection-rules-explorer/rules/675239ea-c1bc-4467-a6d3-b9e2cc7f676d)
+- [Suspicious Mailbox Permission Delegation in Exchange Online](https://elastic.github.io/detection-rules-explorer/rules/0ce6487d-8069-4888-9ddd-61b52490cebc)
+- [Sophos + Port Scan Detected](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Sophos%20XG%20Firewall/Analytic%20Rules/PortScanDetected.yaml)
+- [Sophos + Excessive Amount of Denied Connections from a Single Source](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Sophos%20XG%20Firewall/Analytic%20Rules/ExcessiveAmountofDeniedConnectionsfromASingleSource.yaml)
+- [Syslog + Sophos, ... + SSH - Potential Brute Force](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Syslog/Analytic%20Rules/ssh_potentialBruteForce.yaml)
+- [Syslog + Sophos, ... + Failed logon attempts in authpriv](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Syslog/Analytic%20Rules/FailedLogonAttempts_UnknownUser.yaml)
+- [Syslog + Sophos, ... + SFTP File transfer above threshold](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Syslog/Analytic%20Rules/sftp_file_transfer_above_threshold.yaml)
+- [Azure - Unusual Volume of file deletion by users](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Defender%20XDR/Analytic%20Rules/Impact/AnomalousVoulmeOfFileDeletion.yaml)
+- [Azure - Files Copied to USB Drives](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Microsoft%20Defender%20XDR/Analytic%20Rules/Exfiltration/FilesCopiedToUSBDrives.yaml)
