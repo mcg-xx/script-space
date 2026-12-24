@@ -37,7 +37,8 @@
    * [rsync change ssh port](#rsync-change-ssh-port)
    * [Load environment variables from file](#load-environment-variables-from-file)
 - [Microsoft](#microsoft)
-   * [Useful sites:](#useful-sites)
+   * [Official Microsoft sites](#official-microsoft-sites)
+   * [Third-party administration tools](#third-party-administration-tools)
    * [Windows](#windows)
       + [Windows subsystem for Linux](#Windows-subsystem-for-Linux)
       + [Windows subsystem for Linux - Intune](#Windows-subsystem-for-Linux---Intune)
@@ -379,63 +380,99 @@ set +a
 
 # [Microsoft](#microsoft)
 
-## [Useful sites:](#useful-sites)
+## [Official Microsoft sites](#official-microsoft-sites)
 
-Changes of the last 12 months:
-- https://www.microsoft.com/licensing/terms/product/changes/EAEAS
+**Roadmaps, updates and support dates**
 
-Windows updates
-- https://learn.microsoft.com/en-us/windows/release-health/windows-message-center
+- [Microsoft 365 Roadmap](https://www.microsoft.com/de-de/microsoft-365/roadmap#Roadmap) – Check planned features and rollout dates.
+- [Azure Updates](https://azure.microsoft.com/en-us/updates) – Track Azure service announcements and feature releases.
+- [Windows message center](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center) – Check Windows release announcements and update notices.
+- [Microsoft Lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/) – Check end-of-support dates by product and version.
 
-Entra Roles - Least privileged
-- https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/delegate-by-task
-- https://entrarolelens.aboutcloud.io/
+**Licensing**
 
-Azure Updates:
-- https://azure.microsoft.com/en-us/updates
+- [Microsoft Product Terms](https://www.microsoft.com/licensing/terms/product/changes/EAEAS) – Review licensing changes from the last 12 months.
+- [License and service plan IDs](https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference) – Match SKU names and GUIDs from PowerShell or Graph to product names.
 
-M365 - Roadmap:
-- https://www.microsoft.com/de-de/microsoft-365/roadmap#Roadmap
+**Entra ID and Microsoft Graph**
 
-M365 - Message Center + Roadmap:
-- https://mc.merill.net/
+- [Entra sign-in error lookup](https://login.microsoftonline.com/error) – Enter the numeric part of an error such as `53003` for `AADSTS53003`.
+- [Entra roles by task](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/delegate-by-task) – Find the least privileged role for an administrative task.
+- [Graph Explorer](https://developer.microsoft.com/en-us/graph/graph-explorer) – Try GET requests against sample data without signing in.
+- [Graph permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference) – Compare delegated and application permissions and check admin consent requirements.
 
-Azure Portals - List of Microsoft portals:
-- https://msportals.io/
+**Service health and connectivity**
 
-Azure Portals - List of Microsoft portals: + Browser extension:
-- https://cmd.ms/
+- [Microsoft cloud status](https://status.cloud.microsoft/) – Check for widespread Microsoft 365 service incidents.
+- [Azure status](https://azure.status.microsoft/en-us/status) – Check affected Azure services and regions.
+- [Remote Connectivity Analyzer](https://testconnectivity.microsoft.com/) – Test Exchange mail flow, Autodiscover and Teams connectivity.
+- [Microsoft 365 network endpoints](https://learn.microsoft.com/en-us/microsoft-365/networking/urls-and-ip-address-ranges) – Look up required domains, IP ranges and ports for firewall rules.
 
-PowerShell modules for Azure & M365 - keep track of the current Official Microsoft PowerShell modules to administer M365 and Azure:
-- https://msshells.net/
+**Windows, Intune and patching**
 
-X-Ray vision into Microsoft Graph API calls:
-- https://graphxray.merill.net/
+- [Windows Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-configuration-service-provider) – Find OMA-URI paths and supported values for custom Intune policies.
+- [WinGet on Windows 11 IoT Enterprise LTSC](https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/deployment/install-winget-windows-iot) – Install Windows Package Manager on LTSC devices.
+- [MSRC Security Update Guide](https://msrc.microsoft.com/update-guide) – Look up a CVE to find affected products and security updates.
+- [Microsoft Update Catalog](https://www.catalog.update.microsoft.com/) – Search by KB number and download the update for the target architecture.
 
-Test automation for M365 security posture:
-- https://maester.dev/
+**KQL table references**
 
-Graph agent skill:
-- https://www.skills.sh/merill/msgraph/msgraph
+- [Defender XDR advanced hunting schema](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-schema-tables) – Find the tables and columns for device, identity and email events.
+- [Azure Monitor Logs](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables-index) – Find Log Analytics tables by Azure resource type and check their columns.
 
-Azure certification questions:
-- https://drilling-azure.de/practice/
+## [Third-party administration tools](#third-party-administration-tools)
 
-Install winget on Windows 11 IoT Enterprise LTSC
-- https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/deployment/install-winget-windows-iot
+**Admin portals and shortcuts**
 
-Microsoft icons
-- https://msicons.com/
+- [MSPortals](https://msportals.io/) – Find links to Microsoft administration portals.
+- [cmd.ms](https://cmd.ms/) – Open admin portals with shortcuts or the browser extension.
 
-Microsoft Message Center
-- https://msmessagecenter.com/
-- https://mc.merill.net/
+**Service announcements and documentation changes**
 
-Microsoft docs changes
-- https://msdocstracker.com/
+- [Merill's Message Center](https://mc.merill.net/) – Browse Microsoft 365 Message Center posts and roadmap entries.
+- [MS Message Center](https://msmessagecenter.com/) – Browse Microsoft 365 service announcements.
+- [MS Docs Tracker](https://msdocstracker.com/) – Track changes to Microsoft documentation.
 
-Microsoft role mappings (Entra ID to Graph API permissions)
-- https://msadminroles.com/
+**Microsoft 365 licensing and Azure costs**
+
+- [M365 Maps feature matrix](https://m365maps.com/matrix.htm) – Compare which features Business Premium, E3 and E5 include.
+- [CloudPrice](https://cloudprice.net/) – Compare Azure VM sizes, memory and prices by region.
+
+**Entra roles, applications and Graph permissions**
+
+- [Entra Role Lens](https://entrarolelens.aboutcloud.io/) – Compare Entra roles when choosing the least privileged option.
+- [MS Admin Roles](https://msadminroles.com/) – Map Entra roles to Microsoft Graph permissions.
+- [Graph Permissions Explorer](https://graphpermissions.merill.net/) – Search by API path or PowerShell cmdlet to find the least privileged permissions for a task.
+- [Merill's Microsoft Info](https://github.com/merill/microsoft-info) – Map application IDs from Entra sign-in logs to Microsoft app names using CSV or JSON lists.
+
+**PowerShell and Graph automation**
+
+- [MS Shells](https://msshells.net/) – Track official PowerShell modules for Azure and Microsoft 365.
+- [PnP PowerShell](https://pnp.github.io/powershell/cmdlets/index.html) – Find cmdlets and examples for managing SharePoint sites, lists and permissions.
+- [Graph X-Ray](https://graphxray.merill.net/) – Inspect the Graph API calls behind admin portal actions.
+- [Microsoft Graph agent skill](https://www.skills.sh/merill/msgraph/msgraph) – Use Microsoft Graph with a coding agent.
+
+**Intune and Windows**
+
+- [Intune Settings Catalog Viewer](https://intunesettings.app/) – Search by setting name or CSP path and filter by operating system.
+- [Call4Cloud](https://call4cloud.nl/) – Troubleshoot Windows Autopilot enrollment, app installation and Intune policy issues.
+- [HRESULT.info](https://www.hresult.info/) – Decode Windows error codes in hexadecimal or signed decimal form.
+
+**Exchange and mail flow**
+
+- [MXToolbox SuperTool](https://mxtoolbox.com/SuperTool.aspx) – Check a public domain's MX and SPF records when troubleshooting Exchange Online mail delivery.
+- [EighTwOne Exchange builds](https://eightwone.com/references/versions-builds-dates/) – Match an Exchange Server build number to its update and release date.
+
+**Security checks and KQL queries**
+
+- [Maester](https://maester.dev/) – Automate security checks for a Microsoft 365 tenant.
+- [KQL Search](https://www.kqlsearch.com/) – Find community queries for Sentinel, Defender and Azure Monitor by table or keyword.
+- [XDR Internals](https://xdrinternals.com/) – Explore relationships between Defender hunting tables and track schema changes.
+
+**Training and diagram resources**
+
+- [Drilling Azure](https://drilling-azure.de/practice/) – Practice Azure certification questions.
+- [Microsoft icons](https://msicons.com/) – Find product icons for diagrams and documentation.
 
 ## [Windows](#windows)
 
