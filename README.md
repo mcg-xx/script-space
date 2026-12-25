@@ -1,4 +1,4 @@
-![alt](script_space_logo.jpg)
+![script_space_logo.png](script_space_logo.png)
 
 # Info
 Scripts for all kinds of things.
