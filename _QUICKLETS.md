@@ -4,6 +4,8 @@
    * [Get last column with regex](#get-last-column-with-regex)
 - [edr](#edr)
    * [Test EDR with EICAR file](#test-edr-with-eicar-file)
+- [Git](#git)
+   * [Squash the last N commits into one](#squash-the-last-n-commits-into-one)
 - [uv](#uv)
    * [Specific versions with multiline commands in python](#specific-versions-with-multiline-commands-in-python)
    * [Get cached python versions (Alias variant)](#get-cached-python-versions-alias-variant)
@@ -87,6 +89,33 @@ header1,header2
 ```shell
 echo 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > eicar.txt
 ```
+
+# [Git](#git)
+
+## [Squash the last N commits into one](#squash-the-last-n-commits-into-one)
+
+Start with a clean working tree and a linear history. If the branch is shared, coordinate with collaborators before rewriting it.
+
+To squash the last **four of six commits**, move `HEAD` back four commits while keeping the changes staged. The first two commits stay intact.
+
+```bash
+git reset --soft HEAD~4 && git commit -m "Combine changes from commits 3 through 6"
+```
+
+```text
+Before   1 -- 2 -- 3 -- 4 -- 5 -- 6
+After    1 -- 2 -- (3 + 4 + 5 + 6)
+```
+
+Replace `4` with the number of commits to squash, leaving at least one earlier commit.
+
+If the branch has **only two commits**, amend the initial commit to keep its message.
+
+```bash
+git reset --soft HEAD~1 && git commit --amend --no-edit
+```
+
+After either example, `git diff ORIG_HEAD HEAD` should show no changes. Use `git log --oneline` to check the new history.
 
 # [uv](#uv)
 
