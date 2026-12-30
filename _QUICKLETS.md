@@ -50,6 +50,8 @@
       + [Copy last n-hours of event log channel](#copy-last-n-hours-of-event-log-channel)
       + [Start settings application via CLI](#start-settings-application-via-cli)
       + [Send unlimited HTTP requests](#send-unlimited-http-requests)
+   * [VS Code](#vs-code)
+      + [Create dedicated profile](#create-dedicated-profile)
 - [Elastic](#elastic)
    * [Lucene syntax examples](#lucene-syntax-examples)
 - [Swimlane](#swimlane)
@@ -583,6 +585,28 @@ start ms-settings:windowsupdate
 while($true){$r=iwr http://127.0.0.1:9992 -UseBasicParsing;if($r.StatusCode -ne 200){break};Start-Sleep -Seconds 1}
 ```
 
+## [VS Code](#vs-code)
+
+### [Create dedicated profile](#create-dedicated-profile)
+
+- Can be used to test extensions
+
+```powershell
+code --new-window `
+  --user-data-dir "C:\Users\<USERNAME>\<PATH-TO-DIRECTORY>\user-data" `
+  --extensions-dir "C:\Users\<USERNAME>\<PATH-TO-DIRECTORY>\extensions" `
+  "C:\Users\<USERNAME>\<PATH-TO-DIRECTORY>"
+```
+
+```bash
+base="$HOME/<PATH-TO-DIRECTORY>"
+mkdir -p "$base"
+
+code --new-window \
+  --user-data-dir "$base/user-data" \
+  --extensions-dir "$base/extensions" \
+  "$base"
+```
 
 # [Elastic](#elastic)
 
